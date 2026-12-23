@@ -23,11 +23,14 @@ Done:
 - Routes: `/` (hero, sample eligibility checker, how it works), `/register` and `/admin` (form UI only,
   buttons disabled until the backend exists; `/admin` is NOT protected)
 - `start.bat` installs packages and runs the dev server
+- Google sign-in (frontend only): `GoogleSignInButton` (Google Identity Services) on `/register`
+  sends the ID token to `POST /auth/google`. `AuthProvider` / `useAuth` call `GET /auth/me` and
+  `POST /auth/logout`. The backend sets the JWT in an httpOnly cookie, and the frontend never stores it.
+  Settings are in `.env` (see `.env.example`)
 
-Not started: backend, database, Google sign-in, forms, admin features, messaging, deployment.
+Not started: backend, database, forms, admin features, messaging, deployment.
 
-Next: "Continue with Google" on `/register` (needs a Google OAuth client ID with
-`http://localhost:5173` as an authorised JavaScript origin) plus the backend that verifies the token.
+Next: the backend for `/auth/google` (verify the Google ID token, upsert `users`, sign the JWT, set the cookie).
 
 ## 4. Phases and features
 

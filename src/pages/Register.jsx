@@ -1,15 +1,55 @@
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router-dom'
+import { useAuth } from '../auth/AuthContext.js'
+import GoogleSignInButton from '../components/GoogleSignInButton.jsx'
 
 export default function Register() {
+  const { user, loading, signInWithGoogle, signOut } = useAuth()
+  const [error, setError] = useState('')
+  const [signingIn, setSigningIn] = useState(false)
+
+  const handleCredential = useCallback(
+    async (credential) => {
+      setError('')
+      setSigningIn(true)
+      try {
+        await signInWithGoogle(credential)
+      } catch (err) {
+        setError(err.status ? err.message : 'Could not reach the server. Is the backend running?')
+      } finally {
+        setSigningIn(false)
+      }
+    },
+    [signInWithGoogle],
+  )
+
   return (
     <section className="mx-auto max-w-xl py-14">
       <h1 className="text-4xl font-extrabold">Create your profile</h1>
       <p className="mt-3 text-mute">We use these details only to match you with jobs.</p>
 
-      {/* TODO: connect Google OAuth and save the form to the backend */}
-      <button type="button" disabled className="btn-ghost mt-8 w-full cursor-not-allowed opacity-60">
-        Continue with Google (coming soon)
-      </button>
+      <div className="mt-8">
+        {loading ? (
+          <p className="text-center text-sm text-mute">Checking your session...</p>
+        ) : user ? (
+          <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-panel p-4 text-sm">
+            <span>
+              Signed in as <strong>{user.email}</strong>
+            </span>
+            <button type="button" onClick={signOut} className="text-saffron underline">
+              Sign out
+            </button>
+          </div>
+        ) : (
+          <>
+            <GoogleSignInButton onSuccess={handleCredential} onError={() => setError('Google sign-in failed to load.')} />
+            {signingIn && <p className="mt-2 text-center text-sm text-mute">Signing you in...</p>}
+          </>
+        )}
+        {error && <p role="alert" className="mt-2 text-center text-sm text-red-400">{error}</p>}
+      </div>
+
+      {/* TODO: save the form to the backend (needs /me/profile) */}
 
       <form onSubmit={(e) => e.preventDefault()} className="mt-6 grid gap-5 rounded-3xl border border-line bg-panel p-6 sm:grid-cols-2">
         <label className="text-sm text-mute">
