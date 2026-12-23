@@ -19,7 +19,9 @@ what they need to apply, by WhatsApp and email.
 Done:
 - Frontend scaffold in this repo (github.com/bmpsng1729/job-alert-client, branch main)
 - React 19 + Vite, JavaScript, Tailwind CSS v4 (Vite plugin, no config file), React Router v7, oxlint
-- Routes: `/` (styled home), `/register` (placeholder), `/admin` (placeholder, NOT protected)
+- UI: dark theme with saffron accent (tokens in `src/index.css`)
+- Routes: `/` (hero, sample eligibility checker, how it works), `/register` and `/admin` (form UI only,
+  buttons disabled until the backend exists; `/admin` is NOT protected)
 - `start.bat` installs packages and runs the dev server
 
 Not started: backend, database, Google sign-in, forms, admin features, messaging, deployment.

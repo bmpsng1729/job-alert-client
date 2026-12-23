@@ -1,1 +1,39 @@
 @import 'tailwindcss';
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --color-ink: #0d0b14;
+  --color-panel: #171422;
+  --color-line: #2c2840;
+  --color-mute: #a7a2bd;
+  --color-saffron: #ffb020;
+  --color-mint: #3ddc97;
+}
+
+@layer base {
+  body {
+    @apply bg-ink font-sans text-white antialiased;
+  }
+  h1, h2, h3 {
+    @apply font-display tracking-tight;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-saffron;
+  }
+  select, input {
+    color-scheme: dark;
+  }
+}
+
+@layer components {
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-full bg-saffron px-6 py-3 font-bold text-ink transition hover:bg-amber-300;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-full border border-line px-6 py-3 font-bold transition hover:border-mute;
+  }
+  .field {
+    @apply mt-1.5 w-full rounded-xl border border-line bg-ink px-3.5 py-2.5 text-white;
+  }
+}
