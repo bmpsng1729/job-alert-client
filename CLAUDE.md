@@ -129,6 +129,10 @@ India's main DPDP duties start around 13 May 2027 (verify before launch).
 - Protect `/admin` in both backend and frontend
 - Never commit secrets; keep them in `.env` files that git ignores
 
-## 10. Running the frontend
+## 10. Legal pages and deployment
+- Policy text: `src/content/policies.js` (draft). Operator details: `src/config/site.js`.
+- Routes `/privacy`, `/terms`, `/disclaimer`, `/contact`. Pre-launch checklist: `DEPLOY.md`.
+
+## 11. Running the frontend
 `npm install` then `npm run dev` (http://localhost:5173), or double-click `start.bat`.
 Node.js 20.19+ or 22.12+.

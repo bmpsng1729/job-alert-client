@@ -1,3 +1,5 @@
+import { Link } from 'react-router-dom'
+
 export default function Register() {
   return (
     <section className="mx-auto max-w-xl py-14">
@@ -52,6 +54,22 @@ export default function Register() {
           WhatsApp number
           <input type="tel" className="field" placeholder="10-digit mobile number" />
         </label>
+        <fieldset className="space-y-3 text-sm sm:col-span-2">
+          <legend className="sr-only">Consent</legend>
+          {[
+            'I am 18 or older and agree to my profile being used to match jobs.',
+            'Send me job alerts by email.',
+            'Send me job alerts on WhatsApp from Job Alert.',
+          ].map((text) => (
+            <label key={text} className="flex items-start gap-3">
+              <input type="checkbox" className="mt-1 size-4 shrink-0 accent-saffron" />
+              <span>{text}</span>
+            </label>
+          ))}
+          <p className="text-mute">
+            Read the <Link to="/privacy" className="text-saffron underline">privacy notice</Link> before you agree.
+          </p>
+        </fieldset>
         <button type="submit" disabled className="btn-primary cursor-not-allowed opacity-60 sm:col-span-2">
           Save profile (needs backend)
         </button>
