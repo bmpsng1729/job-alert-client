@@ -25,21 +25,21 @@ const year = new Date().getFullYear()
 
 export default function Footer() {
   return (
-    <footer className="mt-24 border-t border-line bg-panel">
+    <footer className="border-t border-line bg-panel">
       <div className="mx-auto grid max-w-6xl gap-10 px-5 py-12 sm:grid-cols-2 md:grid-cols-[2fr_1fr_1fr]">
         <div className="sm:col-span-2 md:col-span-1">
-          <p className="font-display text-2xl font-extrabold">{site.name}</p>
+          <p className="font-display text-2xl font-semibold">{site.name}</p>
           <p className="mt-3 max-w-sm text-mute">
             Government job alerts matched to your age, qualification and category.
           </p>
         </div>
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
-            <h2 className="font-bold">{column.title}</h2>
+            <h2 className="font-semibold">{column.title}</h2>
             <ul className="mt-4 space-y-3">
               {column.links.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="text-mute hover:text-saffron">{link.label}</Link>
+                  <Link to={link.to} className="text-mute hover:text-stamp">{link.label}</Link>
                 </li>
               ))}
             </ul>

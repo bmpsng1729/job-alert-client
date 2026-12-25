@@ -1,39 +1,55 @@
 @import 'tailwindcss';
 
+/* Colours come from the post: inland-letter blue, ink, postbox red, manila. */
 @theme {
-  --font-sans: 'Plus Jakarta Sans', system-ui, sans-serif;
-  --font-display: 'Outfit', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --color-ink: #0d0b14;
-  --color-panel: #171422;
-  --color-line: #2c2840;
-  --color-mute: #a7a2bd;
-  --color-saffron: #ffb020;
-  --color-mint: #3ddc97;
+  --font-sans: 'Anek Latin', system-ui, sans-serif;
+  --font-display: 'Anek Latin', system-ui, sans-serif;
+  --font-typed: 'Courier Prime', 'Courier New', monospace;
+  --color-paper: #f3f7fa;
+  --color-panel: #ffffff;
+  --color-sky: #cbdfed;
+  --color-ink: #14213d;
+  --color-mute: #475570;
+  --color-line: #d3dce6;
+  --color-stamp: #b92d1a;
+  --color-stamp-dark: #982313;
+  --color-leaf: #176b43;
+  --color-manila: #e0b46f;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 @layer base {
   body {
-    @apply bg-ink font-sans text-white antialiased;
+    @apply bg-paper font-sans text-ink antialiased;
   }
   h1, h2, h3 {
-    @apply font-display tracking-tight;
+    @apply font-display;
   }
   :focus-visible {
-    @apply outline-2 outline-offset-2 outline-saffron;
+    @apply outline-2 outline-offset-2 outline-ink;
   }
   select, input {
-    color-scheme: dark;
+    color-scheme: light;
   }
 }
 
 @layer components {
+  .btn-primary, .btn-ghost, .btn-light {
+    @apply inline-flex min-h-12 items-center justify-center rounded-lg px-5 font-semibold transition-[background-color,border-color,transform] duration-150 active:scale-[0.98];
+  }
   .btn-primary {
-    @apply inline-flex items-center justify-center rounded-full bg-saffron px-6 py-3 font-bold text-ink transition hover:bg-amber-300;
+    @apply bg-stamp text-white hover:bg-stamp-dark;
   }
   .btn-ghost {
-    @apply inline-flex items-center justify-center rounded-full border border-line px-6 py-3 font-bold transition hover:border-mute;
+    @apply border border-ink/25 hover:border-ink/60;
+  }
+  .btn-light {
+    @apply bg-white text-ink outline-white hover:bg-sky;
+  }
+  .btn-small {
+    @apply min-h-9 px-4 text-sm;
   }
   .field {
-    @apply mt-1.5 w-full rounded-xl border border-line bg-ink px-3.5 py-2.5 text-white;
+    @apply mt-1.5 w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-ink;
   }
 }

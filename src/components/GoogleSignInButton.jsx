@@ -48,9 +48,9 @@ export default function GoogleSignInButton({ onSuccess, onError }) {
         }
         window.google.accounts.id.renderButton(container.current, {
           type: 'standard',
-          theme: 'filled_black',
+          theme: 'outline',
           size: 'large',
-          shape: 'pill',
+          shape: 'rectangular',
           text: 'continue_with',
           width: Math.min(container.current.offsetWidth || 400, 400),
         })
@@ -74,7 +74,7 @@ export default function GoogleSignInButton({ onSuccess, onError }) {
   return (
     <div>
       <div ref={container} className="flex min-h-11 justify-center" />
-      {loadError && <p className="mt-2 text-center text-sm text-red-400">{loadError}</p>}
+      {loadError && <p className="mt-2 text-center text-sm text-stamp">{loadError}</p>}
     </div>
   )
 }

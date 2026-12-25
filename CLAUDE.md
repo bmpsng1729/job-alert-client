@@ -1,6 +1,6 @@
 # Government Job Alert Platform: project context
 
-Read this before working on any feature. Last updated: 23 Dec 2026.
+Read this before working on any feature. Last updated: 25 Dec 2026.
 Keep "Current status" and "Decisions" up to date as the project changes.
 
 ## 1. Product goal
@@ -19,18 +19,46 @@ what they need to apply, by WhatsApp and email.
 Done:
 - Frontend scaffold in this repo (github.com/bmpsng1729/job-alert-client, branch main)
 - React 19 + Vite, JavaScript, Tailwind CSS v4 (Vite plugin, no config file), React Router v7, oxlint
-- UI: dark theme with saffron accent (tokens in `src/index.css`)
-- Routes: `/` (hero, sample eligibility checker, how it works), `/register` and `/admin` (form UI only,
-  buttons disabled until the backend exists; `/admin` is NOT protected)
+- UI: light theme with postal colours: inland-letter blue, ink navy, postbox red, manila (tokens in `src/index.css`)
+- Home page: one sample offer letter (`OfferLetter`) leaves its envelope on load and follows the scroll to the
+  letterbox, resting on elements marked `data-letter-stop`. Path maths is in `src/lib/letterPath.js`.
+  With reduced motion on, it stays still in the hero
+- Routes: `/` (hero, sample eligibility checker, how it works, closing call to action), `/register` (sign-in, then the profile form)
+  and `/admin` (form UI only, buttons disabled until the backend exists; NOT protected)
+- `/admin` qualification filter (`QualificationBrowser`): pick a level to list matching jobs and students.
+  Uses made-up data in `src/data/adminSample.js`; matching rules are in `src/lib/qualifications.js`
+- `/jobs` (My jobs): To do, Applied and Missed lists from `GET /me/jobs`, sorted by last date or basic pay, 20 a page.
+  Asks for sign-in. Titles do not link to the details page and there is no "Mark as applied" button until
+  those endpoints exist
+- `/jobs/:id` (job details): why the student is eligible, dates, their fee, documents and official links. Still made-up
+  data from `src/data/studentSample.js`, held by `StudentJobs`, and not linked from the list. Each eligible post carries `checks` (rule and the student's value) from the API
+- Profile form (`ProfileForm`, shown on `/register` after sign-in): saves consents first, then the profile. Unticking the
+  profile consent withdraws it. `privacyNoticeVersion` in `src/config/site.js` is saved with each consent; changing it
+  asks students to agree again. State codes are in `src/lib/states.js`, and job posts must use the same ones.
+  The WhatsApp number is not asked for until phone OTP exists
 - `start.bat` installs packages and runs the dev server
 - Google sign-in (frontend only): `GoogleSignInButton` (Google Identity Services) on `/register`
   sends the ID token to `POST /auth/google`. `AuthProvider` / `useAuth` call `GET /auth/me` and
   `POST /auth/logout`. The backend sets the JWT in an httpOnly cookie, and the frontend never stores it.
   Settings are in `.env` (see `.env.example`)
+- Backend scaffold in the separate `job-alert-server` repo: Spring Boot, Swagger UI at
+  http://localhost:4000/swagger-ui.html, `GET /health`, CORS for this app
+- Database tables (backend): all tables in section 6 are in one migration, `V1__create_tables.sql`, and have JPA entities.
+  `users`, `consents`, `user_profiles` and `user_qualifications` have a domain model and repository so far
+- Backend code uses hexagonal architecture; `ArchitectureTests` enforces the package rules
+- Google sign-in API (backend): `users` table, `POST /auth/google`, `GET /auth/me`, `POST /auth/logout`.
+  Every other route needs a login by default. Needs a real Google client ID in both `.env` files
+- Consent API (backend): `GET /me/consents` and `PUT /me/consents`. PUT takes all three choices and the notice version
+  shown
+- Profile API (backend): `GET /me/profile` and `PUT /me/profile`. PUT takes the whole profile and replaces all
+  qualifications. It needs the profile consent first and age 18+. The first save makes the account ACTIVE.
+  `stateCode` is two capital letters (JH)
+- My jobs list API (backend, `student` branch): `GET /me/jobs?view=&sort=&page=`, 20 jobs a page, camelCase fields,
+  with `counts` for the three tabs. Eligibility rules are in `EligibilityPolicy`
 
-Not started: backend, database, forms, admin features, messaging, deployment.
+Not started: admin roles, admin features, messaging, deployment.
 
-Next: the backend for `/auth/google` (verify the Google ID token, upsert `users`, sign the JWT, set the cookie).
+Next: admin roles and protecting `/admin`, then the admin job form.
 
 ## 4. Phases and features
 
@@ -40,7 +68,7 @@ Next: the backend for `/auth/google` (verify the Google ID token, upsert `users`
 - [ ] Week 1: backend repo, migrations, Google sign-in, sessions, admin roles
 - [ ] Week 2: consent screen, profile and qualification forms, phone OTP, account deletion
 - [ ] Week 3: admin job form (posts and rules), student list, CSV/Excel export
-- [ ] Week 4: eligibility query, recipient preview, send queue, email sending, retries
+- [ ] Week 4: eligibility query, My jobs list API, recipient preview, send queue, email sending, retries
 - [ ] Week 5: WhatsApp templates, delivery webhooks, unsubscribe/STOP, rate limits, backups, deployment
 
 ### Phase 2: automated job collection
@@ -53,18 +81,24 @@ Next: the backend for `/auth/google` (verify the Google ID token, upsert `users`
 ### Phase 3: automation and student features
 - [ ] Automatic matching of new jobs to students
 - [ ] Deadline reminders and weekly WhatsApp digest
-- [ ] Student dashboard with eligible jobs and application tracking
+- [ ] Student dashboard extras, such as hiding jobs (the My jobs list moved to Phase 1)
 
 ## 5. Decisions
 - Frontend: React in JavaScript (not TypeScript) with Tailwind.
+- Backend: Java 21 + Spring Boot (Maven), with Swagger (springdoc) for viewing the API.
+  Hexagonal architecture with top folders `domain`, `service`, `adapter`, `config` (rules are in the backend README).
 - The database is the single source of truth. Excel is only for import and export.
 - Store date of birth, not age. A job has many posts, each with its own eligibility.
+- A higher qualification includes the lower ones (a graduate matches 10th and 12th posts). ITI and
+  Diploma include 10th only, not 12th. Students are listed by highest completed qualification.
+- My jobs: only "applied" is stored. To do and Missed are worked out from eligibility and the last date.
+  Pay is sorted by the starting monthly basic pay of the best eligible post; jobs with no stated pay go last.
 - Email carries individual alerts. WhatsApp is for digests, because job alerts will likely be
   billed as marketing messages (about Rs 0.86 each plus GST; check current rates).
 
 Proposed, not yet confirmed:
-- Backend: Node.js + Express (one app plus one worker, no microservices), MySQL 8, Redis + BullMQ,
-  Amazon SES, WhatsApp Cloud API. Language (JavaScript or TypeScript) still to be chosen.
+- MySQL 8 with Flyway migrations (set up in the scaffold), Amazon SES, WhatsApp Cloud API.
+- One app plus one worker, no microservices. The job queue is still to be chosen (BullMQ is Node-only).
 - Adults (18+) only at launch.
 
 ## 6. Data model (MySQL)
@@ -86,10 +120,11 @@ Jobs
   notification_pdf_url, how_to_apply, documents_required, status (DRAFT|PUBLISHED|CLOSED),
   source_document_id, created_by. Unique (organisation, advt_no)
 - job_posts: id, job_id, post_name, vacancies, min_age, max_age, age_as_on,
-  gender_allowed (ANY|MALE|FEMALE), state_code (NULL = all India)
+  gender_allowed (ANY|MALE|FEMALE), state_code (NULL = all India), salary_min, salary_max, pay_level (NULL = not stated)
 - post_qualifications: id, post_id, level, discipline (NULL = any), min_percentage. Any one row qualifies
 - post_age_relaxations: post_id, applies_to (OBC_NCL|SC|ST|PWBD|EX_SERVICEMAN), extra_years
 - job_fees: job_id, category, gender, amount
+- user_jobs: user_id, job_id, applied_at. Primary key (user_id, job_id). A row means the student applied
 
 Alerts
 - message_templates: id, channel (EMAIL|WHATSAPP), name, category (UTILITY|MARKETING),
@@ -113,11 +148,15 @@ Also only message students whose consent for that channel is active.
 
 ## 8. API routes (planned)
 - POST /auth/google
-- GET, PUT /me/profile
+- GET, PUT /me/profile (done)
 - POST /me/phone/otp, POST /me/phone/verify
-- PUT /me/consents
+- GET, PUT /me/consents (done)
 - DELETE /me
+- GET /me/jobs?view=todo|applied|missed&sort=last_date|salary&page=0 (done)
+- GET /me/jobs/:id
+- PUT, DELETE /me/jobs/:id/application
 - POST, PATCH /admin/jobs
+- GET /admin/jobs?level=UG, GET /admin/students?level=UG
 - GET /admin/jobs/:id/eligible
 - POST /admin/campaigns
 - POST /webhooks/whatsapp, POST /webhooks/email

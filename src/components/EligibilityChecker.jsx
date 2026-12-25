@@ -1,12 +1,4 @@
-import { useState } from 'react'
-
-// Made-up posts, only to show how matching works. Replace with API data later.
-const samplePosts = [
-  { name: 'Multi-tasking staff', level: 1, minAge: 18, maxAge: 25 },
-  { name: 'Lower division clerk', level: 2, minAge: 18, maxAge: 27 },
-  { name: 'Assistant section officer', level: 3, minAge: 20, maxAge: 30 },
-  { name: 'Probationary officer', level: 3, minAge: 21, maxAge: 30 },
-]
+import { isEligible, samplePosts } from '../data/samplePosts.js'
 
 const levels = [
   { value: 1, label: '10th pass' },
@@ -14,64 +6,67 @@ const levels = [
   { value: 3, label: 'Graduate' },
 ]
 
-export default function EligibilityChecker() {
-  const [level, setLevel] = useState(3)
-  const [age, setAge] = useState(22)
-
+export default function EligibilityChecker({ level, age, onLevelChange, onAgeChange }) {
   return (
-    <div className="rounded-3xl border border-line bg-panel p-6 sm:p-7">
-      <h2 className="text-xl font-extrabold">Try the eligibility check</h2>
+    <div className="rounded-2xl border border-line bg-panel p-6 sm:p-8">
+      <h2 className="text-3xl font-medium sm:text-4xl">Try the eligibility check</h2>
 
-      <fieldset className="mt-5">
-        <legend className="text-sm text-mute">Your qualification</legend>
-        <div className="mt-2 grid grid-cols-3 gap-2">
-          {levels.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              aria-pressed={level === item.value}
-              onClick={() => setLevel(item.value)}
-              className={`rounded-xl border px-2 py-2.5 text-sm font-bold transition ${
-                level === item.value ? 'border-saffron bg-saffron text-ink' : 'border-line hover:border-mute'
-              }`}
-            >
-              {item.label}
-            </button>
-          ))}
-        </div>
-      </fieldset>
+      <div className="mt-6 grid gap-6 sm:grid-cols-2">
+        <fieldset>
+          <legend className="text-sm text-mute">Your qualification</legend>
+          <div className="mt-2 grid grid-cols-3 gap-1 rounded-xl bg-paper p-1">
+            {levels.map((item) => (
+              <button
+                key={item.value}
+                type="button"
+                aria-pressed={level === item.value}
+                onClick={() => onLevelChange(item.value)}
+                className={`min-h-11 rounded-lg px-1 text-sm font-medium transition-colors duration-150 ${
+                  level === item.value ? 'bg-ink text-white' : 'text-mute hover:bg-sky hover:text-ink'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+        </fieldset>
 
-      <label className="mt-5 block text-sm text-mute">
-        Your age: <span className="font-bold text-white">{age}</span>
-        <input
-          type="range"
-          min="18"
-          max="35"
-          value={age}
-          onChange={(e) => setAge(Number(e.target.value))}
-          className="mt-2 w-full accent-saffron"
-        />
-      </label>
+        <label className="block text-sm text-mute">
+          <span className="flex justify-between">
+            Your age <span className="text-base font-semibold text-ink tabular-nums">{age}</span>
+          </span>
+          <input
+            type="range"
+            min="18"
+            max="35"
+            value={age}
+            onChange={(e) => onAgeChange(Number(e.target.value))}
+            className="mt-4 w-full accent-stamp"
+          />
+        </label>
+      </div>
 
-      <ul className="mt-5 divide-y divide-line">
+      <ul className="mt-6 divide-y divide-line border-t border-line">
         {samplePosts.map((post) => {
-          const ok = level >= post.level && age >= post.minAge && age <= post.maxAge
+          const ok = isEligible(post, level, age)
           return (
-            <li key={post.name} className={`flex items-center justify-between gap-3 py-3 ${ok ? '' : 'opacity-40'}`}>
+            <li key={post.name} className="flex min-h-18 items-center justify-between gap-3 py-3">
               <div>
-                <p className="font-bold">{post.name}</p>
-                <p className="text-sm text-mute">
-                  Age {post.minAge} to {post.maxAge}
-                </p>
+                <p className={`font-medium ${ok ? '' : 'text-mute'}`}>{post.name}</p>
+                <p className="text-sm text-mute tabular-nums">Age {post.minAge} to {post.maxAge}</p>
               </div>
-              <span className={`text-sm font-bold ${ok ? 'text-mint' : 'text-mute'}`}>
+              <span
+                className={`shrink-0 text-sm font-medium ${
+                  ok ? '-rotate-3 rounded-md border-2 border-leaf px-2 py-0.5 text-leaf' : 'text-mute'
+                }`}
+              >
                 {ok ? 'Eligible' : 'Not eligible'}
               </span>
             </li>
           )
         })}
       </ul>
-      <p className="mt-3 text-xs text-mute">Sample posts for demonstration, not real vacancies.</p>
+      <p className="mt-3 text-sm text-mute">Sample posts for demonstration, not real vacancies</p>
     </div>
   )
 }

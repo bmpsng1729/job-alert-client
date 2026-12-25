@@ -2,6 +2,11 @@
 // so the browser sends it automatically and our JavaScript never reads it.
 const API_URL = (import.meta.env.VITE_API_URL || 'http://localhost:4000').replace(/\/$/, '')
 
+// The backend's own message, or a plain one when it could not be reached.
+export function errorText(error) {
+  return error.status ? error.message : 'Could not reach the server. Please try again.'
+}
+
 export async function api(path, { body, ...options } = {}) {
   const res = await fetch(`${API_URL}${path}`, {
     credentials: 'include',

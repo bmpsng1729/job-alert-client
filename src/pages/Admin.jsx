@@ -1,3 +1,5 @@
+import QualificationBrowser from '../components/QualificationBrowser.jsx'
+
 const fields = [
   { label: 'Organisation', type: 'text' },
   { label: 'Post name', type: 'text' },
@@ -10,11 +12,14 @@ const fields = [
 export default function Admin() {
   return (
     <section className="py-14">
-      <h1 className="text-4xl font-extrabold">Admin panel</h1>
+      <h1 className="text-4xl font-semibold">Admin panel</h1>
       <p className="mt-3 text-mute">Add a job, check who is eligible, then send the alert.</p>
 
+      <QualificationBrowser />
+
+      <h2 className="mt-12 text-2xl font-semibold">Add a job</h2>
       {/* TODO: protect this route and connect it to the backend */}
-      <form onSubmit={(e) => e.preventDefault()} className="mt-8 grid gap-5 rounded-3xl border border-line bg-panel p-6 md:grid-cols-2">
+      <form onSubmit={(e) => e.preventDefault()} className="mt-5 grid gap-5 rounded-2xl border border-line bg-panel p-6 md:grid-cols-2">
         {fields.map((field) => (
           <label key={field.label} className="text-sm text-mute">
             {field.label}

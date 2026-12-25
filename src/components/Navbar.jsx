@@ -2,17 +2,19 @@ import { Link, NavLink } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.js'
 
 const links = [
-  { to: '/', label: 'Home' },
+  // The logo also links home, so phones can leave this one out
+  { to: '/', label: 'Home', className: 'hidden sm:block' },
+  { to: '/jobs', label: 'My jobs' },
   { to: '/admin', label: 'Admin' },
 ]
 
 export default function Navbar() {
   const { user, signOut } = useAuth()
   return (
-    <header className="sticky top-0 z-10 border-b border-line bg-ink/85 backdrop-blur">
+    <header className="sticky top-0 z-30 border-b border-line bg-panel">
       <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
-        <Link to="/" className="flex items-center gap-2 whitespace-nowrap font-display text-xl font-extrabold">
-          <span className="grid size-8 place-items-center rounded-lg bg-saffron text-ink">J</span>
+        <Link to="/" className="flex items-center gap-2 whitespace-nowrap text-xl font-semibold">
+          <span className="grid size-8 place-items-center rounded-lg bg-stamp text-white">J</span>
           Job Alert
         </Link>
         <div className="flex items-center gap-3 sm:gap-6">
@@ -20,17 +22,19 @@ export default function Navbar() {
             <NavLink
               key={link.to}
               to={link.to}
-              className={({ isActive }) => (isActive ? 'font-bold' : 'text-mute hover:text-white')}
+              className={({ isActive }) =>
+                `whitespace-nowrap ${link.className ?? ''} ${isActive ? 'font-medium' : 'text-mute hover:text-ink'}`
+              }
             >
               {link.label}
             </NavLink>
           ))}
           {user ? (
-            <button type="button" onClick={signOut} className="btn-ghost !px-4 !py-2 text-sm">
+            <button type="button" onClick={signOut} className="btn-ghost btn-small">
               Sign out
             </button>
           ) : (
-            <Link to="/register" className="btn-primary !px-4 !py-2 text-sm">
+            <Link to="/register" className="btn-primary btn-small">
               Register
             </Link>
           )}

@@ -27,9 +27,15 @@ export default function AuthProvider({ children }) {
     setUser(null)
   }, [])
 
+  // Call this after a change that affects the user, such as saving the profile.
+  const refreshUser = useCallback(async () => {
+    const data = await api('/auth/me')
+    setUser(data.user)
+  }, [])
+
   const value = useMemo(
-    () => ({ user, loading, signInWithGoogle, signOut }),
-    [user, loading, signInWithGoogle, signOut],
+    () => ({ user, loading, signInWithGoogle, signOut, refreshUser }),
+    [user, loading, signInWithGoogle, signOut, refreshUser],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

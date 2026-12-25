@@ -3,17 +3,17 @@ import { site } from '../config/site.js'
 export default function Policy({ policy }) {
   return (
     <article className="mx-auto max-w-2xl py-14">
-      <h1 className="text-4xl font-extrabold">{policy.title}</h1>
+      <h1 className="text-4xl font-semibold">{policy.title}</h1>
       <p className="mt-2 text-sm text-mute">Last updated {site.updated}</p>
       {site.policiesAreDraft && (
-        <p className="mt-6 rounded-xl border border-saffron/50 p-4 text-sm text-saffron">
+        <p className="mt-6 rounded-xl border border-stamp/50 p-4 text-sm text-stamp">
           Draft. This text is not yet in force and still needs review.
         </p>
       )}
       <p className="mt-6 text-lg">{policy.intro}</p>
       {policy.sections.map((section) => (
         <section key={section.heading} className="mt-8">
-          <h2 className="text-xl font-bold">{section.heading}</h2>
+          <h2 className="text-xl font-semibold">{section.heading}</h2>
           {section.text?.map((line) => (
             <p key={line} className="mt-3 leading-relaxed text-mute">{line}</p>
           ))}
