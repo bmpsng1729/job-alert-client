@@ -17,6 +17,7 @@ const columns = [
       { to: '/terms', label: 'Terms of use' },
       { to: '/disclaimer', label: 'Disclaimer' },
       { to: '/contact', label: 'Contact and grievances' },
+      { to: '/my-data', label: 'My data' },
     ],
   },
 ]
@@ -30,7 +31,7 @@ export default function Footer() {
         <div className="sm:col-span-2 md:col-span-1">
           <p className="font-display text-2xl font-semibold">{site.name}</p>
           <p className="mt-3 max-w-sm text-mute">
-            Government job alerts matched to your age, qualification and category.
+            Government jobs matched to your age, qualification and category.
           </p>
         </div>
         {columns.map((column) => (

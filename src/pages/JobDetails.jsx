@@ -7,7 +7,7 @@ import DateTile from '../components/DateTile.jsx'
 import LoadError from '../components/LoadError.jsx'
 import { api } from '../lib/api.js'
 import { checkRows } from '../lib/jobChecks.js'
-import { daysUntil, deadlineText, formatDate, formatRupees, isUrgent, todayInIndia } from '../lib/studentJobs.js'
+import { daysUntil, deadlineText, formatDate, formatRupees, isUrgent, opensLater, todayInIndia } from '../lib/studentJobs.js'
 
 function payText({ salaryMin, salaryMax, payLevel }) {
   const level = payLevel ? ` (${payLevel})` : ''
@@ -122,9 +122,12 @@ function JobPage({ job, back, onAppliedChange }) {
   const view = viewOf(job)
   const days = job.applyEnd ? daysUntil(job.applyEnd, todayInIndia()) : null
   const urgent = days !== null && isUrgent(view, days)
+  const notOpenYet = opensLater(job, todayInIndia())
+  const canApply = view === 'todo' && !notOpenYet
 
   let deadline = 'Last date not stated'
   if (days !== null) deadline = deadlineText(days)
+  if (notOpenYet) deadline = `Opens on ${formatDate(job.applyStart)}`
   // An admin can close a job before its last date
   if (job.closed) deadline = 'Closed'
 
@@ -157,8 +160,8 @@ function JobPage({ job, back, onAppliedChange }) {
             ))}
           </dl>
           <div className="mt-6 grid gap-3">
-            <a href={job.officialUrl} target="_blank" rel="noopener noreferrer" className={view === 'todo' ? 'btn-primary' : 'btn-ghost'}>
-              {view === 'todo' ? 'Apply on the official site' : 'Open the official site'}
+            <a href={job.officialUrl} target="_blank" rel="noopener noreferrer" className={canApply ? 'btn-primary' : 'btn-ghost'}>
+              {canApply ? 'Apply on the official site' : 'Open the official site'}
             </a>
             {job.notificationPdfUrl && (
               <a href={job.notificationPdfUrl} target="_blank" rel="noopener noreferrer" className="btn-ghost">

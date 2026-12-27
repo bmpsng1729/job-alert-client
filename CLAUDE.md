@@ -1,6 +1,6 @@
 # Government Job Alert Platform: project context
 
-Read this before working on any feature. Last updated: 26 Dec 2026.
+Read this before working on any feature. Last updated: 27 Dec 2026.
 Keep "Current status" and "Decisions" up to date as the project changes.
 
 ## 1. Product goal
@@ -41,15 +41,23 @@ Done:
 - `/jobs` (My jobs): one table from `GET /me/jobs?view=all`, sorted by last date or basic pay, 20 a page. Each row has a
   tick box for "applied" (`AppliedCheckbox`, also on the details page) and a link to the official site. Jobs not applied
   for come first; missed jobs are not shown. Asks for sign-in. Titles link to the details page
-- Signing out asks for confirmation first (`SignOutButton`)
+- Signing out asks for confirmation first (`SignOutButton`) and ends the login on all devices
+- `/my-data` (My data): shows everything stored about the student, with download (JSON) and delete account. Rows are made
+  in `src/lib/myData.js`. Unknown addresses show `NotFound`
+- `/register` shows the Google button only after the student ticks that they are 18 or older. The backend saves nothing
+  about a new person without it
+- A job whose first date is still to come shows "Opens on (date)" and a plain Open link in place of Apply (`opensLater`)
+- The admin job form warns when a post needs a subject or marks (`hiddenPostWarning` in `src/lib/jobForm.js`)
+- Tests: `npm test` runs `src/**/*.test.js` with Node's own test runner
 - Toasts: `useToast()` gives `showToast(text)` for a green message and `showToast(text, 'error')` for a red one (in
   `src/toast`). Used for sign-in, sign-out, saving a profile and saving a job; a failed "applied" tick shows a red one.
   The reason for an error also stays next to the form
 - `/jobs/:id` (job details): why the student is eligible, dates, their fee, documents and official links, from
   `GET /me/jobs/:id`. Each eligible post carries `checks` (rule and the student's value) from the API, and
   `src/lib/jobChecks.js` turns them into text
-- Profile form (`ProfileForm`, shown on `/register` after sign-in): saves consents first, then the profile. Unticking the
-  profile consent withdraws it. The first save opens `/jobs`; later edits stay on the form. `privacyNoticeVersion` in `src/config/site.js` is saved with each consent; changing it
+- Profile form (`ProfileForm`, shown on `/register` after sign-in): saves the consent first, then the profile. "Withdraw
+  consent" asks first, then deletes the profile and applied marks. Email and WhatsApp choices are hidden and always sent as
+  false. The first save opens `/jobs`; later edits stay on the form. `privacyNoticeVersion` in `src/config/site.js` is saved with each consent; changing it
   asks students to agree again. State codes are in `src/lib/states.js`, and job posts must use the same ones.
   The WhatsApp number is not asked for until phone OTP exists. Students only tick the qualifications
   they have completed (`QualificationPicker`). Subject, marks and passing year are not asked for now, though the API still
@@ -62,16 +70,18 @@ Done:
 - Backend scaffold in the separate `job-alert-server` repo: Spring Boot, Swagger UI at
   http://localhost:4000/swagger-ui.html, `GET /health`, CORS for this app
 - Database tables (backend): all tables in section 6 are in `V1__create_tables.sql`, and have JPA entities. V2 adds
-  `users.photo_url`, which is updated from Google at each sign-in.
+  `users.photo_url`, which is updated from Google at each sign-in. V3 adds `users.session_version`, raised at sign-out.
   `users`, `consents`, `user_profiles` and `user_qualifications` have a domain model and repository so far
 - Backend code uses hexagonal architecture; `ArchitectureTests` enforces the package rules
 - Google sign-in API (backend): `users` table, `POST /auth/google`, `GET /auth/me`, `POST /auth/logout`.
-  Every other route needs a login by default. Needs a real Google client ID in both `.env` files
+  At most 20 sign-in tries a minute from one address (`SignInLimiter`). Every other route needs a login by default. Needs a real Google client ID in both `.env` files
 - Consent API (backend): `GET /me/consents` and `PUT /me/consents`. PUT takes all three choices and the notice version
   shown
 - Profile API (backend): `GET /me/profile` and `PUT /me/profile`. PUT takes the whole profile and replaces all
   qualifications. It needs the profile consent first and age 18+. The first save makes the account ACTIVE.
+  A new student who turns out to be under 18 is deleted.
   `stateCode` is two capital letters (JH)
+- My data API (backend): `GET /me/data` and `DELETE /me`
 - My jobs list API (backend, `student` branch): `GET /me/jobs?view=&sort=&page=`, 20 jobs a page, camelCase fields,
   with `counts` for each list. Eligibility rules are in `EligibilityPolicy`
 - Mark as applied API (backend, `admin` branch): `PUT` and `DELETE /me/jobs/{id}/application`, both 204
@@ -86,9 +96,15 @@ Done:
 - Admin students API (backend, `admin` branch): `GET /admin/students?level=&stateCode=&category=&gender=&page=`. Lists only
   students with a profile and an active profile consent. Each view is written to `audit_logs`
 
-Not started: eligible student list, CSV/Excel export, messaging, deployment.
+- Deployment files: `deploy` in the backend repo (Caddy, systemd, settings, encrypted backup and restore). Steps are in
+  `DEPLOY.md`; retention rules and the data breach plan are in `PRIVACY_PLAN.md`
 
-Next: the eligible student list.
+First launch: students sign in and see jobs, admins manage jobs. Not in it: alerts, WhatsApp, phone OTP, campaigns, CSV
+export, automatic job collection.
+
+Not started: going live, eligible student list, CSV/Excel export, messaging.
+
+Next: going live (`DEPLOY.md`).
 
 ## 4. Phases and features
 
@@ -111,6 +127,7 @@ Next: the eligible student list.
 ### Phase 3: automation and student features
 - [ ] Automatic matching of new jobs to students
 - [ ] Deadline reminders and weekly WhatsApp digest
+- [ ] Ask students for subject and marks, so posts that need them can match
 - [ ] Student dashboard extras, such as hiding jobs (the My jobs list moved to Phase 1)
 
 ## 5. Decisions
@@ -126,12 +143,19 @@ Next: the eligible student list.
 - My jobs: only "applied" is stored. To do and Missed are worked out from eligibility and the last date.
   The page shows one table without the missed jobs; the API can still list them.
   Pay is sorted by the starting monthly basic pay of the best eligible post; jobs with no stated pay go last.
+- Students are not asked for subject or marks in the first release. The matching rules stay as they are, so a post that
+  needs them matches nobody who used the form, and the admin form warns about it. Never tell a student they are eligible
+  when we do not know.
+- Withdrawing the profile consent deletes the profile and applied marks, not only the matching.
+- To nominate a person, students email us, so we store nothing about that person in the database.
 - Fee: a `job_fees` row for the student's category or gender wins over the ANY row; if both exist, the lower one counts.
 - A published or closed job cannot become a draft again. A job that a student applied for, or that has an alert,
   cannot be deleted; close it instead.
 - `how_to_apply` and `documents_required` hold one item on each line.
 - Email carries individual alerts. WhatsApp is for digests, because job alerts will likely be
   billed as marketing messages (about Rs 0.86 each plus GST; check current rates).
+- Free hosting to start (up to about 100 students): Render for both apps and TiDB Cloud Starter for the database, with
+  `growgaon.in` as the domain. Slow first visits are accepted. Steps are in `DEPLOY.md`. Not deployed yet.
 
 Proposed, not yet confirmed:
 - MySQL 8 with Flyway migrations (set up in the scaffold), Amazon SES, WhatsApp Cloud API.
@@ -188,7 +212,7 @@ Also only message students whose consent for that channel is active.
 - GET, PUT /me/profile (done)
 - POST /me/phone/otp, POST /me/phone/verify
 - GET, PUT /me/consents (done)
-- DELETE /me
+- GET /me/data, DELETE /me (done)
 - GET /me/jobs?view=all|todo|applied|missed&sort=last_date|salary&page=0 (done)
 - GET /me/jobs/:id (done)
 - PUT, DELETE /me/jobs/:id/application (done)

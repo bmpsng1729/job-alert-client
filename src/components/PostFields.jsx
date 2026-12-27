@@ -1,4 +1,4 @@
-import { emptyNeed } from '../lib/jobForm.js'
+import { emptyNeed, hiddenPostWarning } from '../lib/jobForm.js'
 import { relaxationGroups } from '../lib/options.js'
 import { qualifications as levels } from '../lib/qualifications.js'
 import { states } from '../lib/states.js'
@@ -13,6 +13,7 @@ const stateOptions = states.map((state) => ({ value: state.code, label: state.na
 
 // One post in the job form. `onChange(name, value)` updates a field of this post.
 export default function PostFields({ post, number, onChange, onRemove }) {
+  const warning = hiddenPostWarning(post)
   const hasAgeLimit = post.minAge !== '' || post.maxAge !== ''
 
   function setNeed(key, name, value) {
@@ -73,6 +74,7 @@ export default function PostFields({ post, number, onChange, onRemove }) {
             )}
           </div>
         ))}
+        <p role="status" className="text-sm font-medium text-stamp-text">{warning}</p>
         {post.qualifications.length < 20 && (
           <button type="button" onClick={() => onChange('qualifications', [...post.qualifications, emptyNeed()])} className="btn-ghost btn-small">
             Add another qualification

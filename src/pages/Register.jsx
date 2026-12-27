@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.js'
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx'
 import ProfileForm from '../components/ProfileForm.jsx'
@@ -14,6 +14,8 @@ export default function Register() {
   const showToast = useToast()
   const [error, setError] = useState('')
   const [signingIn, setSigningIn] = useState(false)
+  // Not ticked at first. Nothing is sent to us before the student ticks it.
+  const [confirmed, setConfirmed] = useState(false)
 
   const handleCredential = useCallback(
     async (credential) => {
@@ -59,7 +61,25 @@ export default function Register() {
           </div>
         ) : (
           <>
-            <GoogleSignInButton onSuccess={handleCredential} onError={() => setError('Google sign-in failed to load.')} />
+            <p className="text-sm text-mute">
+              When you sign in, Google gives us your name, email address, Google account ID and profile photo. We use them to
+              create your account and show who is signed in.
+            </p>
+            <label className="my-5 flex min-h-11 items-start gap-3">
+              <input
+                type="checkbox"
+                checked={confirmed}
+                onChange={(e) => setConfirmed(e.target.checked)}
+                className="mt-1 size-5 shrink-0 accent-stamp"
+              />
+              <span>
+                I am 18 or older. I have read the{' '}
+                <Link to="/privacy" target="_blank" className="text-stamp-text underline">privacy notice</Link> and agree to
+                this use of my Google account details.
+              </span>
+            </label>
+            {!confirmed && <p className="text-center text-sm text-mute">Tick the box to continue with Google.</p>}
+            {confirmed && <GoogleSignInButton onSuccess={handleCredential} onError={() => setError('Google sign-in failed to load.')} />}
             {signingIn && <p className="mt-2 text-center text-sm text-mute">Signing you in...</p>}
           </>
         )}

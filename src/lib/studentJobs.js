@@ -17,4 +17,7 @@ export function deadlineText(days) {
   return days === 1 ? '1 day left' : `${days} days left`
 }
 
+// True while the first date to apply is still to come.
+export const opensLater = (job, today) => job.applyStart !== null && daysUntil(job.applyStart, today) > 0
+
 export const isUrgent = (view, days) => view === 'todo' && days <= 3

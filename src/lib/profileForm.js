@@ -10,6 +10,18 @@ function toLevels(savedQualifications) {
   return levels
 }
 
+// The form with nothing filled in
+export const emptyForm = {
+  dob: '',
+  gender: '',
+  category: '',
+  stateCode: '',
+  district: '',
+  pwbd: false,
+  exServiceman: false,
+  qualifications: [],
+}
+
 // Before the first save, every field from the API is null and the list is empty.
 export function toForm(profile) {
   return {
@@ -31,12 +43,7 @@ export function toProfileRequest(form) {
   }
 }
 
-// A box is ticked only if the student agreed to this version of the privacy notice.
-export function toChoices(consents, noticeVersion) {
-  const agreed = (consent) => consent.granted && consent.noticeVersion === noticeVersion
-  return {
-    profile: agreed(consents.profile),
-    emailAlerts: agreed(consents.emailAlerts),
-    whatsappAlerts: agreed(consents.whatsappAlerts),
-  }
+// The box is ticked only if the student agreed to this version of the privacy notice.
+export function hasAgreed(consents, noticeVersion) {
+  return consents.profile.granted && consents.profile.noticeVersion === noticeVersion
 }

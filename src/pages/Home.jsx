@@ -7,7 +7,7 @@ import { isEligible, samplePosts } from '../data/samplePosts.js'
 const steps = [
   { title: 'Sign in with Google', text: 'No new password to remember' },
   { title: 'Fill your profile once', text: 'Qualification, date of birth, category and state' },
-  { title: 'Get matching jobs', text: 'Links, dates and documents on email or WhatsApp' },
+  { title: 'Get matching jobs', text: 'Links, dates and documents in one list' },
 ]
 
 const container = 'mx-auto w-full max-w-6xl px-5'
@@ -114,7 +114,7 @@ export default function Home() {
               The letter starts with a form sent on time
             </h2>
             <p className="mt-4 max-w-md text-lg leading-7 text-white/80">
-              Set up your profile and we will send you the jobs you qualify for, with the last date to apply.
+              Set up your profile and we will show you the jobs you qualify for, with the last date to apply.
             </p>
             <Link to="/register" className="btn-light mt-8">Create your profile</Link>
           </div>

@@ -45,6 +45,22 @@ export const emptyJob = () => ({
   fees: [],
 })
 
+// The profile form does not ask students for a subject or marks, so nobody matches a qualification that needs them.
+// Returns the warning for the admin, or '' if there is nothing to warn about.
+export function hiddenPostWarning(post) {
+  let strictRows = 0
+  for (const need of post.qualifications) {
+    const needsSubject = need.discipline.trim() !== ''
+    const needsMarks = need.minPercentage !== ''
+    if (needsSubject || needsMarks) strictRows = strictRows + 1
+  }
+  if (strictRows === 0) return ''
+  if (strictRows === post.qualifications.length) {
+    return 'Students will not see this post yet, because we do not ask for subject or marks.'
+  }
+  return 'Students will see this post only through the qualifications without a subject or marks, because we do not ask for them.'
+}
+
 // The API sends null for a field that is not filled in
 const toText = (value) => (value === null ? '' : String(value))
 

@@ -1,11 +1,12 @@
 import { Link, useLocation } from 'react-router-dom'
-import { daysUntil, deadlineText, formatDate, formatRupees, isUrgent } from '../lib/studentJobs.js'
+import { daysUntil, deadlineText, formatDate, formatRupees, isUrgent, opensLater } from '../lib/studentJobs.js'
 import AppliedCheckbox from './AppliedCheckbox.jsx'
 
 // One row of the My jobs table. `job` comes from GET /me/jobs.
 export default function JobRow({ job, today, onAppliedChange }) {
   const { search } = useLocation()
   const applied = job.appliedAt !== null
+  const notOpenYet = opensLater(job, today)
   const postNames = job.eligiblePosts.map((post) => post.postName).join(', ')
 
   // Some notifications state no last date
@@ -26,6 +27,8 @@ export default function JobRow({ job, today, onAppliedChange }) {
 
   const deadlineColour = urgent ? 'font-medium text-stamp-text' : 'text-mute'
 
+  const canApply = !applied && !notOpenYet
+
   // Used twice: phones show it under the job, wider screens in the last column
   const siteLink = (
     <a
@@ -33,9 +36,9 @@ export default function JobRow({ job, today, onAppliedChange }) {
       target="_blank"
       rel="noopener noreferrer"
       aria-label={`Official site for ${job.title}`}
-      className={`btn-small whitespace-nowrap ${applied ? 'btn-ghost' : 'btn-primary'}`}
+      className={`btn-small whitespace-nowrap ${canApply ? 'btn-primary' : 'btn-ghost'}`}
     >
-      {applied ? 'Open' : 'Apply'}
+      {canApply ? 'Apply' : 'Open'}
     </a>
   )
 
@@ -51,6 +54,7 @@ export default function JobRow({ job, today, onAppliedChange }) {
         </Link>
         <p className="text-mute">{job.organisation}</p>
         <p className="mt-1 text-sm">{postNames ? `Posts: ${postNames}` : 'This job no longer matches your profile.'}</p>
+        {notOpenYet && <p className="mt-1 text-sm font-medium">Opens on {formatDate(job.applyStart, { dateStyle: 'medium' })}</p>}
         {/* Phones have no room for the date and pay columns */}
         <div className="mt-2 text-sm md:hidden">
           <p className={deadlineColour}>Last date: {lastDate}{deadline && ` (${deadline})`}</p>

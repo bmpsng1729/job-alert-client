@@ -3,7 +3,7 @@ import { useAuth } from '../auth/AuthContext.js'
 import Avatar from '../components/Avatar.jsx'
 import LoadError from '../components/LoadError.jsx'
 import { firstNameOf } from '../lib/names.js'
-import { daysUntil, deadlineText, formatDate, todayInIndia } from '../lib/studentJobs.js'
+import { daysUntil, deadlineText, formatDate, opensLater, todayInIndia } from '../lib/studentJobs.js'
 import { useApi } from '../lib/useApi.js'
 
 const JOBS_SHOWN = 3
@@ -37,6 +37,9 @@ export default function Dashboard() {
           </p>
         </div>
       </div>
+      {user.status === 'ONBOARDING' && (
+        <p className="mt-4 text-sm"><Link to="/my-data" className="text-stamp-text underline">See or delete my data</Link></p>
+      )}
       <div className="mt-8">{user.status === 'ONBOARDING' ? <RegisterCard /> : <JobSummary />}</div>
     </section>
   )
@@ -79,6 +82,7 @@ function JobSummary() {
                 <p className="text-sm text-mute">{job.organisation}</p>
               </div>
               <p className="text-sm text-mute tabular-nums">
+                {opensLater(job, today) && `Opens on ${formatDate(job.applyStart, { dateStyle: 'medium' })}. `}
                 {job.applyEnd
                   ? `Last date: ${formatDate(job.applyEnd, { dateStyle: 'medium' })} (${deadlineText(daysUntil(job.applyEnd, today))})`
                   : 'Last date: Not stated'}
@@ -90,6 +94,7 @@ function JobSummary() {
       <div className="mt-6 flex flex-wrap gap-3">
         <Link to="/jobs" className="btn-primary">See all my jobs</Link>
         <Link to="/register" className="btn-ghost">Edit profile</Link>
+        <Link to="/my-data" className="btn-ghost">My data</Link>
       </div>
     </div>
   )

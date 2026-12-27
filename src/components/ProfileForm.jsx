@@ -1,19 +1,13 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.js'
 import { site } from '../config/site.js'
 import { api, errorText } from '../lib/api.js'
-import { toChoices, toForm, toProfileRequest } from '../lib/profileForm.js'
+import { emptyForm, hasAgreed, toForm, toProfileRequest } from '../lib/profileForm.js'
 import { states } from '../lib/states.js'
 import { todayInIndia } from '../lib/studentJobs.js'
 import { useToast } from '../toast/ToastContext.js'
 import QualificationPicker from './QualificationPicker.jsx'
-
-const consentBoxes = [
-  { name: 'profile', text: 'I am 18 or older and agree to my profile being used to match jobs.' },
-  { name: 'emailAlerts', text: 'Send me job alerts by email.' },
-  { name: 'whatsappAlerts', text: 'Send me job alerts on WhatsApp from Job Alert.' },
-]
 
 // Loads what is saved, then shows the form.
 export default function ProfileForm() {
@@ -60,8 +54,9 @@ function Form({ profile, consents }) {
   const { user, refreshUser } = useAuth()
   const showToast = useToast()
   const navigate = useNavigate()
+  const dialogRef = useRef(null)
   const [form, setForm] = useState(() => toForm(profile))
-  const [choices, setChoices] = useState(() => toChoices(consents, site.privacyNoticeVersion))
+  const [agreed, setAgreed] = useState(() => hasAgreed(consents, site.privacyNoticeVersion))
   // True while the backend holds the student's consent to use the profile
   const [hasConsent, setHasConsent] = useState(consents.profile.granted)
   const [saving, setSaving] = useState(false)
@@ -78,41 +73,59 @@ function Form({ profile, consents }) {
     setForm({ ...form, [name]: value })
   }
 
-  function setChoice(name, value) {
+  function changeAgreed(value) {
     setResult(null)
-    setChoices({ ...choices, [name]: value })
+    setAgreed(value)
+  }
+
+  // Email and WhatsApp alerts do not exist yet, so nobody is asked about them.
+  function saveConsent(profile) {
+    const body = { noticeVersion: site.privacyNoticeVersion, profile, emailAlerts: false, whatsappAlerts: false }
+    return api('/me/consents', { method: 'PUT', body })
+  }
+
+  async function withdraw() {
+    setResult(null)
+    setSaving(true)
+    try {
+      await saveConsent(false)
+      dialogRef.current.close()
+      setHasConsent(false)
+      setAgreed(false)
+      setForm(emptyForm)
+      await refreshUser()
+      setResult({ type: 'withdrawn', text: 'You have withdrawn your consent. Your profile and applied marks are deleted.' })
+    } catch (err) {
+      dialogRef.current.close()
+      setResult({ type: 'error', text: errorText(err) })
+    } finally {
+      setSaving(false)
+    }
   }
 
   async function save(event) {
     event.preventDefault()
     setResult(null)
-    if (choices.profile && form.qualifications.length === 0) {
+    if (form.qualifications.length === 0) {
       setResult({ type: 'error', text: 'Tick at least one qualification.' })
       showToast('Your profile is not saved. Tick at least one qualification.', 'error')
       return
     }
     setSaving(true)
     try {
-      // Step 1: save the consent choices. The backend refuses a profile without consent.
-      await api('/me/consents', { method: 'PUT', body: { noticeVersion: site.privacyNoticeVersion, ...choices } })
-      setHasConsent(choices.profile)
+      // Step 1: save the consent. The backend refuses a profile without it.
+      await saveConsent(true)
+      setHasConsent(true)
 
-      // Step 2: save the profile, unless the student has just withdrawn consent.
-      if (choices.profile) {
-        const firstSave = user.status === 'ONBOARDING'
-        await api('/me/profile', { method: 'PUT', body: toProfileRequest(form) })
-        showToast(firstSave ? 'Registration complete.' : 'Your profile is updated.')
-        // The first save makes the account active, so load the user again.
-        await refreshUser()
-        setResult({ type: 'saved', text: 'Your profile is saved.' })
-        // A new student goes straight to their jobs. Someone editing stays on the form.
-        if (firstSave) navigate('/jobs')
-      } else {
-        setResult({
-          type: 'withdrawn',
-          text: 'You have withdrawn your consent, so we no longer match you with jobs. Changes to your details were not saved.',
-        })
-      }
+      // Step 2: save the profile.
+      const firstSave = user.status === 'ONBOARDING'
+      await api('/me/profile', { method: 'PUT', body: toProfileRequest(form) })
+      showToast(firstSave ? 'Registration complete.' : 'Your profile is updated.')
+      // The first save makes the account active, so load the user again.
+      await refreshUser()
+      setResult({ type: 'saved', text: 'Your profile is saved.' })
+      // A new student goes straight to their jobs. Someone editing stays on the form.
+      if (firstSave) navigate('/jobs')
     } catch (err) {
       setResult({ type: 'error', text: errorText(err) })
       showToast('Your profile could not be saved.', 'error')
@@ -181,26 +194,22 @@ function Form({ profile, consents }) {
         <legend className="mb-3 text-xl font-medium">Your consent</legend>
         <p className="text-mute">
           Read the <Link to="/privacy" target="_blank" className="text-stamp-text underline">privacy notice</Link> before you agree.
-          You can change these choices here at any time.
+          You can withdraw your consent here at any time.
         </p>
-        {noticeChanged && <p className="text-stamp-text">Our privacy notice has changed. Please read it and choose again.</p>}
-        {consentBoxes.map((box) => (
-          <CheckBox
-            key={box.name}
-            // Needed to save a profile. A student who agreed before can untick it to withdraw.
-            required={box.name === 'profile' && !hasConsent}
-            checked={choices[box.name]}
-            onChange={(value) => setChoice(box.name, value)}
-          >
-            {box.text}
-          </CheckBox>
-        ))}
-        <p className="text-mute">Alerts have not started yet. We will ask for your WhatsApp number later.</p>
+        {noticeChanged && <p className="text-stamp-text">Our privacy notice has changed. Please read it and agree again to keep using your profile.</p>}
+        <CheckBox required checked={agreed} onChange={changeAgreed}>
+          I am 18 or older and agree to my profile being used to match jobs.
+        </CheckBox>
+        {hasConsent && (
+          <button type="button" onClick={() => dialogRef.current.showModal()} className="btn-ghost btn-small">
+            Withdraw consent
+          </button>
+        )}
       </fieldset>
 
       <div className="sm:col-span-2">
         <button type="submit" disabled={saving} className="btn-primary w-full disabled:cursor-not-allowed disabled:opacity-60">
-          {saving ? 'Saving...' : choices.profile || !hasConsent ? 'Save profile' : 'Withdraw consent'}
+          {saving ? 'Saving...' : 'Save profile'}
         </button>
         <div aria-live="polite" className="mt-3 text-center text-sm">
           {result && (
@@ -211,6 +220,24 @@ function Form({ profile, consents }) {
           )}
         </div>
       </div>
+
+      <dialog
+        ref={dialogRef}
+        aria-labelledby="withdraw-title"
+        className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-2xl border border-line bg-panel p-6 text-left text-base text-ink backdrop:bg-black/50"
+      >
+        <h2 id="withdraw-title" className="text-2xl font-medium">Withdraw your consent?</h2>
+        <p className="mt-2 text-mute">
+          We will stop matching you with jobs and delete your profile and applied marks. Your account stays, and you can fill in
+          a new profile later.
+        </p>
+        <div className="mt-6 flex flex-wrap justify-end gap-3">
+          <button type="button" onClick={() => dialogRef.current.close()} className="btn-ghost">Keep my profile</button>
+          <button type="button" onClick={withdraw} disabled={saving} className="btn-primary disabled:cursor-not-allowed disabled:opacity-60">
+            Withdraw consent
+          </button>
+        </div>
+      </dialog>
     </form>
   )
 }

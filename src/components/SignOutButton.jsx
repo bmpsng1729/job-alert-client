@@ -26,7 +26,7 @@ export default function SignOutButton({ className }) {
         className="m-auto w-[calc(100%-2.5rem)] max-w-sm rounded-2xl border border-line bg-panel p-6 text-left text-base text-ink backdrop:bg-black/50"
       >
         <h2 id="sign-out-title" className="text-2xl font-medium">Do you really want to sign out?</h2>
-        <p className="mt-2 text-mute">You will need to sign in with Google again to see your jobs.</p>
+        <p className="mt-2 text-mute">This signs you out on all your devices. You will need to sign in with Google again.</p>
         <div className="mt-6 flex flex-wrap justify-end gap-3">
           <button type="button" onClick={() => dialogRef.current.close()} className="btn-ghost">
             Stay signed in

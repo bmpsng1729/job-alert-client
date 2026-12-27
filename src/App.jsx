@@ -8,6 +8,8 @@ import Dashboard from './pages/Dashboard.jsx'
 import Home from './pages/Home.jsx'
 import JobDetails from './pages/JobDetails.jsx'
 import Jobs from './pages/Jobs.jsx'
+import MyData from './pages/MyData.jsx'
+import NotFound from './pages/NotFound.jsx'
 import Policy from './pages/Policy.jsx'
 import Register from './pages/Register.jsx'
 
@@ -32,7 +34,9 @@ export default function App() {
             <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/jobs/:id" element={<JobDetails />} />
+            <Route path="/my-data" element={<MyData />} />
             <Route path="/admin" element={<Admin />} />
+            <Route path="*" element={<NotFound />} />
             {Object.entries(policies).map(([slug, policy]) => (
               <Route key={slug} path={`/${slug}`} element={<Policy policy={policy} />} />
             ))}
