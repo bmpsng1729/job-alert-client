@@ -1,6 +1,6 @@
 # Government Job Alert Platform: project context
 
-Read this before working on any feature. Last updated: 25 Dec 2026.
+Read this before working on any feature. Last updated: 26 Dec 2026.
 Keep "Current status" and "Decisions" up to date as the project changes.
 
 ## 1. Product goal
@@ -19,23 +19,41 @@ what they need to apply, by WhatsApp and email.
 Done:
 - Frontend scaffold in this repo (github.com/bmpsng1729/job-alert-client, branch main)
 - React 19 + Vite, JavaScript, Tailwind CSS v4 (Vite plugin, no config file), React Router v7, oxlint
-- UI: light theme with postal colours: inland-letter blue, ink navy, postbox red, manila (tokens in `src/index.css`)
+- UI: light and dark mode with postal colours: inland-letter blue, ink navy, postbox red, manila (tokens in `src/index.css`).
+  `ThemeButton` in the menu switches the mode and saves it in localStorage; the first visit follows the device. Dark mode
+  only changes the tokens: use `text-stamp-text` for red words and `bg-navy` for dark areas with white words
+- Phones: pages fit from 320px wide. Buttons and links are 44px tall below `md`, and form text is 16px. `JobRow` shows the
+  Apply button under the job on phones, and in the last column on wider screens
 - Home page: one sample offer letter (`OfferLetter`) leaves its envelope on load and follows the scroll to the
   letterbox, resting on elements marked `data-letter-stop`. Path maths is in `src/lib/letterPath.js`.
   With reduced motion on, it stays still in the hero
 - Routes: `/` (hero, sample eligibility checker, how it works, closing call to action), `/register` (sign-in, then the profile form)
-  and `/admin` (form UI only, buttons disabled until the backend exists; NOT protected)
-- `/admin` qualification filter (`QualificationBrowser`): pick a level to list matching jobs and students.
-  Uses made-up data in `src/data/adminSample.js`; matching rules are in `src/lib/qualifications.js`
-- `/jobs` (My jobs): To do, Applied and Missed lists from `GET /me/jobs`, sorted by last date or basic pay, 20 a page.
-  Asks for sign-in. Titles do not link to the details page and there is no "Mark as applied" button until
-  those endpoints exist
-- `/jobs/:id` (job details): why the student is eligible, dates, their fee, documents and official links. Still made-up
-  data from `src/data/studentSample.js`, held by `StudentJobs`, and not linked from the list. Each eligible post carries `checks` (rule and the student's value) from the API
+  and `/admin` (admins only)
+- `/dashboard`: students land here after signing in. It shows their name and photo, then "Complete your registration" while
+  `user.status` is ONBOARDING, or their next three jobs. `Avatar` (also in the menu) shows the Google photo, or the
+  initials when there is none. The logo links here for signed-in students
+- `/admin` has three tabs: Jobs and Students (filters and paging, from the admin APIs) and Add a job (`JobForm`: posts,
+  rules and fees, saved as a draft or published). It shows only when `user.adminRole` is set, but the backend does the
+  real check. There is no Admin menu link: `/register` sends a signed-in admin to `/admin`, and the logo links there for
+  admins. Admins do not see My jobs or the profile form.
+  Each job has Edit (`EditJob`, which opens `JobForm` at `/admin?tab=jobs&edit=ID`; also used to publish, close or
+  reopen a job) and Delete (`DeleteJobButton`, asks first)
+- `/jobs` (My jobs): one table from `GET /me/jobs?view=all`, sorted by last date or basic pay, 20 a page. Each row has a
+  tick box for "applied" (`AppliedCheckbox`, also on the details page) and a link to the official site. Jobs not applied
+  for come first; missed jobs are not shown. Asks for sign-in. Titles link to the details page
+- Signing out asks for confirmation first (`SignOutButton`)
+- Toasts: `useToast()` gives `showToast(text)` for a green message and `showToast(text, 'error')` for a red one (in
+  `src/toast`). Used for sign-in, sign-out, saving a profile and saving a job; a failed "applied" tick shows a red one.
+  The reason for an error also stays next to the form
+- `/jobs/:id` (job details): why the student is eligible, dates, their fee, documents and official links, from
+  `GET /me/jobs/:id`. Each eligible post carries `checks` (rule and the student's value) from the API, and
+  `src/lib/jobChecks.js` turns them into text
 - Profile form (`ProfileForm`, shown on `/register` after sign-in): saves consents first, then the profile. Unticking the
-  profile consent withdraws it. `privacyNoticeVersion` in `src/config/site.js` is saved with each consent; changing it
+  profile consent withdraws it. The first save opens `/jobs`; later edits stay on the form. `privacyNoticeVersion` in `src/config/site.js` is saved with each consent; changing it
   asks students to agree again. State codes are in `src/lib/states.js`, and job posts must use the same ones.
-  The WhatsApp number is not asked for until phone OTP exists
+  The WhatsApp number is not asked for until phone OTP exists. Students only tick the qualifications
+  they have completed (`QualificationPicker`). Subject, marks and passing year are not asked for now, though the API still
+  accepts them. So a post that needs a subject or minimum marks matches no student who saved this form
 - `start.bat` installs packages and runs the dev server
 - Google sign-in (frontend only): `GoogleSignInButton` (Google Identity Services) on `/register`
   sends the ID token to `POST /auth/google`. `AuthProvider` / `useAuth` call `GET /auth/me` and
@@ -43,7 +61,8 @@ Done:
   Settings are in `.env` (see `.env.example`)
 - Backend scaffold in the separate `job-alert-server` repo: Spring Boot, Swagger UI at
   http://localhost:4000/swagger-ui.html, `GET /health`, CORS for this app
-- Database tables (backend): all tables in section 6 are in one migration, `V1__create_tables.sql`, and have JPA entities.
+- Database tables (backend): all tables in section 6 are in `V1__create_tables.sql`, and have JPA entities. V2 adds
+  `users.photo_url`, which is updated from Google at each sign-in.
   `users`, `consents`, `user_profiles` and `user_qualifications` have a domain model and repository so far
 - Backend code uses hexagonal architecture; `ArchitectureTests` enforces the package rules
 - Google sign-in API (backend): `users` table, `POST /auth/google`, `GET /auth/me`, `POST /auth/logout`.
@@ -54,11 +73,22 @@ Done:
   qualifications. It needs the profile consent first and age 18+. The first save makes the account ACTIVE.
   `stateCode` is two capital letters (JH)
 - My jobs list API (backend, `student` branch): `GET /me/jobs?view=&sort=&page=`, 20 jobs a page, camelCase fields,
-  with `counts` for the three tabs. Eligibility rules are in `EligibilityPolicy`
+  with `counts` for each list. Eligibility rules are in `EligibilityPolicy`
+- Mark as applied API (backend, `admin` branch): `PUT` and `DELETE /me/jobs/{id}/application`, both 204
+- Job details API (backend, `student` branch): `GET /me/jobs/{id}`, with `checks`, the student's `fee` and `closed`.
+  404 unless the student matches the job or applied for it. Fee rules are in `FeePolicy`
 
-Not started: admin roles, admin features, messaging, deployment.
+- Admin access (backend, `admin` branch): only emails in `ADMIN_EMAILS` (backend `.env`) are admins; everyone else is a
+  student. All `/admin/**` routes return 403 to others. `GET /auth/me` returns `adminRole` (null for students)
+- Admin jobs API (backend, `admin` branch): `GET /admin/jobs?status=&level=&page=` and `POST /admin/jobs`, which takes the
+  job with its posts, rules and fees. 409 if the organisation already has that advertisement number.
+  `GET`, `PUT` and `DELETE /admin/jobs/{id}`: PUT replaces the whole job
+- Admin students API (backend, `admin` branch): `GET /admin/students?level=&stateCode=&category=&gender=&page=`. Lists only
+  students with a profile and an active profile consent. Each view is written to `audit_logs`
 
-Next: admin roles and protecting `/admin`, then the admin job form.
+Not started: eligible student list, CSV/Excel export, messaging, deployment.
+
+Next: the eligible student list.
 
 ## 4. Phases and features
 
@@ -87,12 +117,19 @@ Next: admin roles and protecting `/admin`, then the admin job form.
 - Frontend: React in JavaScript (not TypeScript) with Tailwind.
 - Backend: Java 21 + Spring Boot (Maven), with Swagger (springdoc) for viewing the API.
   Hexagonal architecture with top folders `domain`, `service`, `adapter`, `config` (rules are in the backend README).
+- Admins are listed by email in `ADMIN_EMAILS`, not in the database. The server adds an `admins` row for each one when it
+  starts, because jobs and audit logs point to it. A row alone gives no access.
 - The database is the single source of truth. Excel is only for import and export.
 - Store date of birth, not age. A job has many posts, each with its own eligibility.
 - A higher qualification includes the lower ones (a graduate matches 10th and 12th posts). ITI and
   Diploma include 10th only, not 12th. Students are listed by highest completed qualification.
 - My jobs: only "applied" is stored. To do and Missed are worked out from eligibility and the last date.
+  The page shows one table without the missed jobs; the API can still list them.
   Pay is sorted by the starting monthly basic pay of the best eligible post; jobs with no stated pay go last.
+- Fee: a `job_fees` row for the student's category or gender wins over the ANY row; if both exist, the lower one counts.
+- A published or closed job cannot become a draft again. A job that a student applied for, or that has an alert,
+  cannot be deleted; close it instead.
+- `how_to_apply` and `documents_required` hold one item on each line.
 - Email carries individual alerts. WhatsApp is for digests, because job alerts will likely be
   billed as marketing messages (about Rs 0.86 each plus GST; check current rates).
 
@@ -103,7 +140,7 @@ Proposed, not yet confirmed:
 
 ## 6. Data model (MySQL)
 Students
-- users: id, google_sub (unique), email, full_name, phone_e164 (unique), phone_verified_at,
+- users: id, google_sub (unique), email, full_name, photo_url, phone_e164 (unique), phone_verified_at,
   status (ONBOARDING|ACTIVE|BLOCKED), created_at
 - user_profiles (1:1): user_id, dob, gender (MALE|FEMALE|TRANSGENDER),
   category (GEN|EWS|OBC_NCL|OBC_CL|SC|ST), state_code, district, is_pwbd, is_ex_serviceman, updated_at
@@ -152,11 +189,12 @@ Also only message students whose consent for that channel is active.
 - POST /me/phone/otp, POST /me/phone/verify
 - GET, PUT /me/consents (done)
 - DELETE /me
-- GET /me/jobs?view=todo|applied|missed&sort=last_date|salary&page=0 (done)
-- GET /me/jobs/:id
-- PUT, DELETE /me/jobs/:id/application
-- POST, PATCH /admin/jobs
-- GET /admin/jobs?level=UG, GET /admin/students?level=UG
+- GET /me/jobs?view=all|todo|applied|missed&sort=last_date|salary&page=0 (done)
+- GET /me/jobs/:id (done)
+- PUT, DELETE /me/jobs/:id/application (done)
+- GET, POST /admin/jobs (done)
+- GET, PUT, DELETE /admin/jobs/:id (done)
+- GET /admin/students (done)
 - GET /admin/jobs/:id/eligible
 - POST /admin/campaigns
 - POST /webhooks/whatsapp, POST /webhooks/email

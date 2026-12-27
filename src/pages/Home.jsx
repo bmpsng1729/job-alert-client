@@ -39,7 +39,7 @@ function Letterbox() {
       <div className="absolute inset-x-6 top-[208px] h-4 rounded-t-sm bg-[#0c1428]" />
       <div className="absolute inset-x-0 top-[218px] bottom-0 z-10 bg-stamp">
         <div className="mx-6 h-2 rounded-b-sm bg-stamp-dark" />
-        <div className="mx-auto mt-12 w-32 rounded-md bg-white py-3 text-center text-ink">
+        <div className="mx-auto mt-12 w-32 white-paper rounded-md bg-white py-3 text-center text-ink">
           <p className="font-medium">Your letters</p>
         </div>
         <div className="absolute inset-x-0 bottom-0 h-5 bg-[#0c1428]" />
@@ -96,7 +96,7 @@ export default function Home() {
           <ol className="relative z-10 divide-y divide-line self-center rounded-2xl border border-line bg-panel px-6 sm:px-8">
             {steps.map((step, index) => (
               <li key={step.title} className="flex gap-6 py-8">
-                <span className="w-8 shrink-0 text-5xl leading-none font-medium text-stamp tabular-nums">{index + 1}</span>
+                <span className="w-8 shrink-0 text-5xl leading-none font-medium text-stamp-text tabular-nums">{index + 1}</span>
                 <div>
                   <h3 className="text-2xl font-medium">{step.title}</h3>
                   <p className="mt-1 text-lg text-mute">{step.text}</p>
@@ -107,13 +107,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className="bg-ink text-white">
+      <section className="bg-navy text-white">
         <div className={`${container} grid items-end gap-12 pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:pt-24`}>
-          <div className="relative z-10 bg-ink lg:self-center lg:bg-transparent lg:pb-24">
+          <div className="relative z-10 bg-navy lg:self-center lg:bg-transparent lg:pb-24">
             <h2 className="max-w-xl text-4xl leading-[1.08] font-medium text-balance sm:text-5xl">
               The letter starts with a form sent on time
             </h2>
-            <p className="mt-4 max-w-md text-lg leading-7 text-sky">
+            <p className="mt-4 max-w-md text-lg leading-7 text-white/80">
               Set up your profile and we will send you the jobs you qualify for, with the last date to apply.
             </p>
             <Link to="/register" className="btn-light mt-8">Create your profile</Link>

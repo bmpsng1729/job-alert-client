@@ -6,7 +6,7 @@ export default function Policy({ policy }) {
       <h1 className="text-4xl font-semibold">{policy.title}</h1>
       <p className="mt-2 text-sm text-mute">Last updated {site.updated}</p>
       {site.policiesAreDraft && (
-        <p className="mt-6 rounded-xl border border-stamp/50 p-4 text-sm text-stamp">
+        <p className="mt-6 rounded-xl border border-stamp/50 p-4 text-sm text-stamp-text">
           Draft. This text is not yet in force and still needs review.
         </p>
       )}

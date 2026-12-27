@@ -1,30 +1,17 @@
 // Converts between the API's JSON and the form. Form fields hold text, and '' means not filled in.
 
-let lastKey = 0
-
-// `key` only helps React tell the rows apart. It is not sent to the API.
-export function emptyQualification() {
-  lastKey = lastKey + 1
-  return { key: lastKey, level: '', status: 'COMPLETED', discipline: '', percentage: '', passingYear: '', institution: '' }
-}
-
-function toQualificationRow(saved) {
-  return {
-    ...emptyQualification(),
-    level: saved.level,
-    status: saved.status,
-    discipline: saved.discipline ?? '',
-    percentage: saved.percentage ?? '',
-    passingYear: saved.passingYear ?? '',
-    institution: saved.institution ?? '',
+// The form keeps only the levels, such as ['10TH', 'UG'].
+function toLevels(savedQualifications) {
+  const levels = []
+  for (const saved of savedQualifications) {
+    // A tick means completed. Older profiles can hold unfinished ones, or the same level twice.
+    if (saved.status === 'COMPLETED' && !levels.includes(saved.level)) levels.push(saved.level)
   }
+  return levels
 }
 
 // Before the first save, every field from the API is null and the list is empty.
 export function toForm(profile) {
-  let qualifications = profile.qualifications.map(toQualificationRow)
-  if (qualifications.length === 0) qualifications = [emptyQualification()]
-
   return {
     dob: profile.dob ?? '',
     gender: profile.gender ?? '',
@@ -33,23 +20,14 @@ export function toForm(profile) {
     district: profile.district ?? '',
     pwbd: profile.pwbd ?? false,
     exServiceman: profile.exServiceman ?? false,
-    qualifications,
+    qualifications: toLevels(profile.qualifications),
   }
 }
-
-const numberOrNull = (text) => (text === '' ? null : Number(text))
 
 export function toProfileRequest(form) {
   return {
     ...form,
-    qualifications: form.qualifications.map((row) => ({
-      level: row.level,
-      status: row.status,
-      discipline: row.discipline,
-      percentage: numberOrNull(row.percentage),
-      passingYear: numberOrNull(row.passingYear),
-      institution: row.institution,
-    })),
+    qualifications: form.qualifications.map((level) => ({ level, status: 'COMPLETED' })),
   }
 }
 

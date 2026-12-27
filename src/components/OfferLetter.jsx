@@ -96,7 +96,7 @@ export default function OfferLetter({ rootRef, post }) {
       ref={letterRef}
       aria-hidden="true"
       style={{ width: LETTER.width, height: LETTER.height, visibility: 'hidden' }}
-      className="pointer-events-none absolute top-0 left-0 rounded-xs bg-white p-7 font-typed text-[13px] leading-5 text-ink shadow-[0_1px_2px_rgba(20,33,61,0.16),0_16px_32px_rgba(20,33,61,0.16)] will-change-transform"
+      className="white-paper pointer-events-none absolute top-0 left-0 rounded-xs bg-white p-7 font-typed text-[13px] leading-5 text-ink shadow-[0_1px_2px_rgba(20,33,61,0.16),0_16px_32px_rgba(20,33,61,0.16)] will-change-transform"
     >
       {/* Two creases where the sheet was folded */}
       <div className="absolute inset-x-0 top-1/3 h-3 border-t border-ink/10 bg-ink/[0.025]" />
@@ -119,7 +119,7 @@ export default function OfferLetter({ rootRef, post }) {
         <svg viewBox="0 0 120 32" className="mt-auto w-28 text-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
           <path d="M4 22c8-18 14-20 13-9s-8 15-6 6 14-12 16-6-4 9 2 6 8-12 12-9-3 10 3 8 9-9 14-8 2 7 9 5 20-8 46-9" />
         </svg>
-        <svg viewBox="0 0 100 100" className="absolute -right-2 -bottom-2 w-24 -rotate-12 text-stamp" fill="none" stroke="currentColor">
+        <svg viewBox="0 0 100 100" className="absolute -right-2 -bottom-2 w-24 -rotate-12 text-stamp-text" fill="none" stroke="currentColor">
           <circle cx="50" cy="50" r="46" strokeWidth="3" />
           <circle cx="50" cy="50" r="31" strokeWidth="1.5" />
           <path id="stamp-ring" d="M50 50m-35 0a35 35 0 1 1 70 0a35 35 0 1 1 -70 0" stroke="none" />

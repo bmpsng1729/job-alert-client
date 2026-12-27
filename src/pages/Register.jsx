@@ -1,11 +1,17 @@
 import { useCallback, useState } from 'react'
+import { Navigate, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.js'
 import GoogleSignInButton from '../components/GoogleSignInButton.jsx'
 import ProfileForm from '../components/ProfileForm.jsx'
+import SignOutButton from '../components/SignOutButton.jsx'
 import { errorText } from '../lib/api.js'
+import { firstNameOf } from '../lib/names.js'
+import { useToast } from '../toast/ToastContext.js'
 
 export default function Register() {
-  const { user, loading, signInWithGoogle, signOut } = useAuth()
+  const { user, loading, signInWithGoogle } = useAuth()
+  const navigate = useNavigate()
+  const showToast = useToast()
   const [error, setError] = useState('')
   const [signingIn, setSigningIn] = useState(false)
 
@@ -14,15 +20,27 @@ export default function Register() {
       setError('')
       setSigningIn(true)
       try {
-        await signInWithGoogle(credential)
+        const signedInUser = await signInWithGoogle(credential)
+        const firstName = firstNameOf(signedInUser)
+        showToast(firstName ? `Signed in. Welcome, ${firstName}!` : 'You are signed in.')
+        // Admins are sent to the admin panel below
+        if (!signedInUser.adminRole) navigate('/dashboard')
       } catch (err) {
         setError(errorText(err))
-      } finally {
+        showToast('Sign-in failed. Please try again.', 'error')
         setSigningIn(false)
       }
     },
-    [signInWithGoogle],
+    [signInWithGoogle, navigate, showToast],
   )
+
+  // Admins have no student profile, so they go straight to the admin panel
+  if (user?.adminRole) {
+    return <Navigate to="/admin" replace />
+  }
+
+  // Nothing of the profile form should show while the dashboard opens
+  if (user && signingIn) return null
 
   return (
     <section className="mx-auto max-w-xl py-14">
@@ -34,12 +52,10 @@ export default function Register() {
           <p className="text-center text-sm text-mute">Checking your session...</p>
         ) : user ? (
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-line bg-panel p-4 text-sm">
-            <span>
+            <span className="min-w-0">
               Signed in as <strong>{user.email}</strong>
             </span>
-            <button type="button" onClick={signOut} className="text-stamp underline">
-              Sign out
-            </button>
+            <SignOutButton className="min-h-11 shrink-0 cursor-pointer text-stamp-text underline" />
           </div>
         ) : (
           <>
@@ -47,7 +63,7 @@ export default function Register() {
             {signingIn && <p className="mt-2 text-center text-sm text-mute">Signing you in...</p>}
           </>
         )}
-        {error && <p role="alert" className="mt-2 text-center text-sm text-stamp">{error}</p>}
+        {error && <p role="alert" className="mt-2 text-center text-sm text-stamp-text">{error}</p>}
       </div>
 
       {/* The key gives a different user a fresh form */}

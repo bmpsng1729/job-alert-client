@@ -13,23 +13,56 @@
   --color-line: #d3dce6;
   --color-stamp: #b92d1a;
   --color-stamp-dark: #982313;
+  /* Red words. In dark mode they must be lighter than the red buttons */
+  --color-stamp-text: #b92d1a;
+  /* Dark areas with white words, in both modes */
+  --color-navy: #14213d;
   --color-leaf: #176b43;
+  /* Green areas with white words, in both modes */
+  --color-success: #176b43;
   --color-manila: #e0b46f;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
+/* Dark mode: the same names with other colours. ThemeButton sets data-theme on <html>. */
+[data-theme='dark'] {
+  color-scheme: dark;
+  --color-paper: #0e1626;
+  --color-panel: #17223a;
+  --color-sky: #213553;
+  --color-ink: #e9eff7;
+  --color-mute: #a9b6ca;
+  --color-line: #30405c;
+  --color-stamp-text: #ff8f7c;
+  --color-navy: #2c4470;
+  --color-leaf: #6bd3a0;
+}
+
+/* The sample letter is white paper in both modes */
+.white-paper {
+  --color-ink: #14213d;
+  --color-mute: #475570;
+  --color-stamp-text: #b92d1a;
+}
+
 @layer base {
+  :root {
+    color-scheme: light;
+  }
+  /* Keeps Google's sign-in button free of a white box in dark mode */
+  iframe {
+    color-scheme: light;
+  }
   body {
     @apply bg-paper font-sans text-ink antialiased;
+    /* A long link or email goes to the next line, so it cannot push the page wider than a phone */
+    overflow-wrap: break-word;
   }
   h1, h2, h3 {
     @apply font-display;
   }
   :focus-visible {
     @apply outline-2 outline-offset-2 outline-ink;
-  }
-  select, input {
-    color-scheme: light;
   }
 }
 
@@ -44,12 +77,13 @@
     @apply border border-ink/25 hover:border-ink/60;
   }
   .btn-light {
-    @apply bg-white text-ink outline-white hover:bg-sky;
+    @apply bg-white text-[#14213d] outline-white hover:bg-white/85;
   }
+  /* Taller on phones, so it is easy to tap */
   .btn-small {
-    @apply min-h-9 px-4 text-sm;
+    @apply min-h-11 px-4 text-sm md:min-h-9;
   }
   .field {
-    @apply mt-1.5 w-full rounded-lg border border-line bg-paper px-3.5 py-2.5 text-ink;
+    @apply mt-1.5 min-h-11 w-full rounded-lg border border-line bg-paper px-3.5 py-2 text-base text-ink;
   }
 }

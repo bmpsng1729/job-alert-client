@@ -36,10 +36,10 @@ export default function Footer() {
         {columns.map((column) => (
           <nav key={column.title} aria-label={column.title}>
             <h2 className="font-semibold">{column.title}</h2>
-            <ul className="mt-4 space-y-3">
+            <ul className="mt-2 md:mt-4 md:space-y-3">
               {column.links.map((link) => (
                 <li key={link.to}>
-                  <Link to={link.to} className="text-mute hover:text-stamp">{link.label}</Link>
+                  <Link to={link.to} className="inline-block py-2.5 text-mute hover:text-stamp-text md:py-0">{link.label}</Link>
                 </li>
               ))}
             </ul>

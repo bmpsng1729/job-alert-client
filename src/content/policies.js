@@ -10,9 +10,9 @@ export const policies = {
       {
         heading: 'What we collect and why',
         list: [
-          'Name, email address and Google account ID: to create your account and sign you in.',
+          'Name, email address, Google account ID and Google profile photo: to create your account, sign you in and show who is signed in.',
           'Date of birth, gender, category, disability and ex-serviceman status, home state and district: to check age, reservation and location rules.',
-          'Qualifications, subjects, marks and passing year: to check qualification rules.',
+          'Completed qualifications: to check qualification rules.',
           'WhatsApp number: to verify it and send the alerts you asked for.',
           'Alert delivery status and server logs: to fix failures and protect the service.',
         ],

@@ -4,7 +4,7 @@
 - [ ] Fill in `src/config/site.js` (name, email, address)
 - [ ] Have the policy text in `src/content/policies.js` reviewed, then set `policiesAreDraft` to false
 - [ ] Keep the privacy notice true: only promise what the backend actually does
-- [ ] Protect or remove `/admin`
+- [ ] Set `ADMIN_EMAILS` on the backend to the real admins only
 - [ ] Remove or clearly keep labelled the sample posts on the home page
 
 ## Backend features the privacy notice relies on

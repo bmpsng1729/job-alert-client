@@ -22,7 +22,7 @@ export default function EligibilityChecker({ level, age, onLevelChange, onAgeCha
                 aria-pressed={level === item.value}
                 onClick={() => onLevelChange(item.value)}
                 className={`min-h-11 rounded-lg px-1 text-sm font-medium transition-colors duration-150 ${
-                  level === item.value ? 'bg-ink text-white' : 'text-mute hover:bg-sky hover:text-ink'
+                  level === item.value ? 'bg-navy text-white' : 'text-mute hover:bg-sky hover:text-ink'
                 }`}
               >
                 {item.label}
@@ -41,7 +41,7 @@ export default function EligibilityChecker({ level, age, onLevelChange, onAgeCha
             max="35"
             value={age}
             onChange={(e) => onAgeChange(Number(e.target.value))}
-            className="mt-4 w-full accent-stamp"
+            className="mt-1 h-11 w-full accent-stamp"
           />
         </label>
       </div>

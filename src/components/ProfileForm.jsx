@@ -1,14 +1,13 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.js'
 import { site } from '../config/site.js'
 import { api, errorText } from '../lib/api.js'
-import { emptyQualification, toChoices, toForm, toProfileRequest } from '../lib/profileForm.js'
+import { toChoices, toForm, toProfileRequest } from '../lib/profileForm.js'
 import { states } from '../lib/states.js'
 import { todayInIndia } from '../lib/studentJobs.js'
-import QualificationFields from './QualificationFields.jsx'
-
-const MAX_QUALIFICATIONS = 20
+import { useToast } from '../toast/ToastContext.js'
+import QualificationPicker from './QualificationPicker.jsx'
 
 const consentBoxes = [
   { name: 'profile', text: 'I am 18 or older and agree to my profile being used to match jobs.' },
@@ -58,7 +57,9 @@ export default function ProfileForm() {
 }
 
 function Form({ profile, consents }) {
-  const { refreshUser } = useAuth()
+  const { user, refreshUser } = useAuth()
+  const showToast = useToast()
+  const navigate = useNavigate()
   const [form, setForm] = useState(() => toForm(profile))
   const [choices, setChoices] = useState(() => toChoices(consents, site.privacyNoticeVersion))
   // True while the backend holds the student's consent to use the profile
@@ -82,22 +83,14 @@ function Form({ profile, consents }) {
     setChoices({ ...choices, [name]: value })
   }
 
-  function setQualification(key, name, value) {
-    const rows = form.qualifications.map((row) => (row.key === key ? { ...row, [name]: value } : row))
-    setField('qualifications', rows)
-  }
-
-  function addQualification() {
-    setField('qualifications', [...form.qualifications, emptyQualification()])
-  }
-
-  function removeQualification(key) {
-    setField('qualifications', form.qualifications.filter((row) => row.key !== key))
-  }
-
   async function save(event) {
     event.preventDefault()
     setResult(null)
+    if (choices.profile && form.qualifications.length === 0) {
+      setResult({ type: 'error', text: 'Tick at least one qualification.' })
+      showToast('Your profile is not saved. Tick at least one qualification.', 'error')
+      return
+    }
     setSaving(true)
     try {
       // Step 1: save the consent choices. The backend refuses a profile without consent.
@@ -106,10 +99,14 @@ function Form({ profile, consents }) {
 
       // Step 2: save the profile, unless the student has just withdrawn consent.
       if (choices.profile) {
+        const firstSave = user.status === 'ONBOARDING'
         await api('/me/profile', { method: 'PUT', body: toProfileRequest(form) })
+        showToast(firstSave ? 'Registration complete.' : 'Your profile is updated.')
         // The first save makes the account active, so load the user again.
         await refreshUser()
         setResult({ type: 'saved', text: 'Your profile is saved.' })
+        // A new student goes straight to their jobs. Someone editing stays on the form.
+        if (firstSave) navigate('/jobs')
       } else {
         setResult({
           type: 'withdrawn',
@@ -118,6 +115,7 @@ function Form({ profile, consents }) {
       }
     } catch (err) {
       setResult({ type: 'error', text: errorText(err) })
+      showToast('Your profile could not be saved.', 'error')
     } finally {
       setSaving(false)
     }
@@ -165,8 +163,8 @@ function Form({ profile, consents }) {
         <input type="text" className="field" required maxLength={100} pattern=".*\S.*" title="Enter your district" value={form.district} onChange={(e) => setField('district', e.target.value)} />
       </label>
 
-      <fieldset className="space-y-3 text-sm sm:col-span-2">
-        <legend className="mb-3 text-mute">Tick if it applies to you. Some posts allow extra years of age.</legend>
+      <fieldset className="text-sm sm:col-span-2">
+        <legend className="mb-1 text-mute">Tick if it applies to you. Some posts allow extra years of age.</legend>
         <CheckBox checked={form.pwbd} onChange={(value) => setField('pwbd', value)}>
           I am a person with a benchmark disability (PwBD).
         </CheckBox>
@@ -175,33 +173,17 @@ function Form({ profile, consents }) {
         </CheckBox>
       </fieldset>
 
-      <section className="space-y-4 sm:col-span-2">
-        <h2 className="text-xl font-medium">Qualifications</h2>
-        <p className="text-sm text-mute">
-          Add each one, from 10th to your highest. Some posts ask for minimum marks or a subject in 10th or 12th.
-        </p>
-        {form.qualifications.map((row, index) => (
-          <QualificationFields
-            key={row.key}
-            row={row}
-            number={index + 1}
-            thisYear={thisYear}
-            onChange={(name, value) => setQualification(row.key, name, value)}
-            onRemove={form.qualifications.length > 1 ? () => removeQualification(row.key) : null}
-          />
-        ))}
-        {form.qualifications.length < MAX_QUALIFICATIONS && (
-          <button type="button" onClick={addQualification} className="btn-ghost btn-small">Add another qualification</button>
-        )}
-      </section>
+      <div className="sm:col-span-2">
+        <QualificationPicker ticked={form.qualifications} onChange={(levels) => setField('qualifications', levels)} />
+      </div>
 
       <fieldset className="space-y-3 text-sm sm:col-span-2">
         <legend className="mb-3 text-xl font-medium">Your consent</legend>
         <p className="text-mute">
-          Read the <Link to="/privacy" target="_blank" className="text-stamp underline">privacy notice</Link> before you agree.
+          Read the <Link to="/privacy" target="_blank" className="text-stamp-text underline">privacy notice</Link> before you agree.
           You can change these choices here at any time.
         </p>
-        {noticeChanged && <p className="text-stamp">Our privacy notice has changed. Please read it and choose again.</p>}
+        {noticeChanged && <p className="text-stamp-text">Our privacy notice has changed. Please read it and choose again.</p>}
         {consentBoxes.map((box) => (
           <CheckBox
             key={box.name}
@@ -222,7 +204,7 @@ function Form({ profile, consents }) {
         </button>
         <div aria-live="polite" className="mt-3 text-center text-sm">
           {result && (
-            <p className={result.type === 'saved' ? 'text-leaf' : 'text-stamp'}>
+            <p className={result.type === 'saved' ? 'text-leaf' : 'text-stamp-text'}>
               {result.text}{' '}
               {result.type === 'saved' && <Link to="/jobs" className="underline">See my jobs</Link>}
             </p>
@@ -235,8 +217,8 @@ function Form({ profile, consents }) {
 
 function CheckBox({ checked, required = false, onChange, children }) {
   return (
-    <label className="flex items-start gap-3">
-      <input type="checkbox" required={required} checked={checked} onChange={(e) => onChange(e.target.checked)} className="mt-1 size-4 shrink-0 accent-stamp" />
+    <label className="flex items-start gap-3 py-2.5">
+      <input type="checkbox" required={required} checked={checked} onChange={(e) => onChange(e.target.checked)} className="size-5 shrink-0 accent-stamp" />
       <span>{children}</span>
     </label>
   )

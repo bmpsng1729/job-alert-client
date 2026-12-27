@@ -5,6 +5,20 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Job Alert</title>
+    <script>
+      // Runs before the page is drawn, so dark mode does not flash white.
+      // Uses the saved choice, or the device's setting if there is none.
+      let theme = null
+      try {
+        theme = localStorage.getItem('theme')
+      } catch {
+        // The browser blocks storage
+      }
+      if (theme !== 'light' && theme !== 'dark') {
+        theme = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+      }
+      document.documentElement.dataset.theme = theme
+    </script>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=Anek+Latin:wght@400..600&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet" />

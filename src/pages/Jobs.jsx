@@ -1,15 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../auth/AuthContext.js'
 import JobRow from '../components/JobRow.jsx'
-import { api } from '../lib/api.js'
+import LoadError from '../components/LoadError.jsx'
+import Pager from '../components/Pager.jsx'
 import { todayInIndia } from '../lib/studentJobs.js'
-
-const views = [
-  { value: 'todo', label: 'To do', empty: 'Nothing left to apply for. New matching jobs will show here.' },
-  { value: 'applied', label: 'Applied', empty: 'Jobs you have applied for will show here.' },
-  { value: 'missed', label: 'Missed', empty: 'You have not missed any last dates.' },
-]
+import { useApi } from '../lib/useApi.js'
 
 // The page number in the address bar starts at 0, like the API. Anything else counts as the first page.
 function readPage(text) {
@@ -37,164 +33,98 @@ export default function Jobs() {
 
 function JobList({ user }) {
   const [params, setParams] = useSearchParams()
-  const view = views.find((item) => item.value === params.get('view')) ?? views[0]
   const sort = params.get('sort') === 'salary' ? 'salary' : 'last_date'
   const page = readPage(params.get('page'))
-  const path = `/me/jobs?view=${view.value}&sort=${sort}&page=${page}`
-
-  const [counts, setCounts] = useState(null)
-  // The last answer from the backend: { path, data } or { path, error }
-  const [answer, setAnswer] = useState(null)
-  const [attempt, setAttempt] = useState(0)
+  const path = `/me/jobs?view=all&sort=${sort}&page=${page}`
+  const { data, error, tryAgain } = useApi(path)
   const listRef = useRef(null)
 
-  useEffect(() => {
-    // Set when the student moves to another tab before the answer arrives
-    let ignore = false
-
-    async function load() {
-      try {
-        const data = await api(path)
-        if (ignore) return
-        setCounts(data.counts)
-        setAnswer({ path, data })
-      } catch (error) {
-        if (ignore) return
-        setAnswer({ path, error })
-      }
-    }
-
-    load()
-    return () => {
-      ignore = true
-    }
-  }, [path, attempt])
-
-  // An answer for another tab or page is out of date, so show "Loading" instead
-  const current = answer?.path === path ? answer : null
-
-  // A new tab or sort order starts at the first page again
-  function setParam(name, value) {
-    setParams((old) => {
-      old.set(name, value)
-      old.delete('page')
-      return old
-    }, { replace: true })
+  // A new sort order starts at the first page again
+  function changeSort(newSort) {
+    setParams({ sort: newSort }, { replace: true })
   }
 
   function goToPage(newPage) {
-    setParams((old) => {
-      old.set('page', newPage)
-      return old
-    })
+    setParams({ sort, page: newPage })
     // Bring the top of the new page into view, for keyboard users too
     listRef.current.focus()
   }
 
-  function tryAgain() {
-    setAnswer(null)
-    setAttempt(attempt + 1)
-  }
-
   return (
     <>
-      <p className="mt-3 text-mute">
-        Jobs that match your profile.{' '}
-        <Link to="/register" className="text-stamp underline">Edit profile</Link>
-      </p>
-
-      <div className="mt-8 flex flex-wrap items-end justify-between gap-4">
-        <div role="group" aria-label="Show jobs" className="grid w-full grid-cols-3 gap-1 rounded-xl border border-line bg-panel p-1 sm:w-auto">
-          {views.map((item) => (
-            <button
-              key={item.value}
-              type="button"
-              aria-pressed={view === item}
-              onClick={() => setParam('view', item.value)}
-              className={`min-h-11 rounded-lg px-3 font-medium transition-colors duration-150 sm:px-5 ${
-                view === item ? 'bg-ink text-white' : 'text-mute hover:bg-sky hover:text-ink'
-              }`}
-            >
-              {item.label} {counts && <span className="tabular-nums">({counts[item.value]})</span>}
-            </button>
-          ))}
-        </div>
+      <div className="mt-3 flex flex-wrap items-end justify-between gap-4">
+        <p className="max-w-lg text-mute">
+          Jobs that match your profile. Apply on the official site, then tick the job here.{' '}
+          <Link to="/register" className="text-stamp-text underline">Edit profile</Link>
+        </p>
         <label className="w-full text-sm text-mute sm:w-64">
           Sort by
-          <select className="field !bg-panel" value={sort} onChange={(e) => setParam('sort', e.target.value)}>
+          <select className="field !bg-panel" value={sort} onChange={(e) => changeSort(e.target.value)}>
             <option value="last_date">Last date, soonest first</option>
             <option value="salary">Pay, highest first</option>
           </select>
         </label>
       </div>
 
-      <div ref={listRef} tabIndex={-1} aria-label={`${view.label} jobs`} role="region" className="mt-6 scroll-mt-24 outline-none">
-        {!current && <p role="status" className="p-8 text-mute">Loading your jobs...</p>}
-        {current?.error && <LoadError error={current.error} onTryAgain={tryAgain} />}
-        {current?.data && (
-          <Results data={current.data} view={view} user={user} onGoToPage={goToPage} />
-        )}
+      <div ref={listRef} tabIndex={-1} aria-label="Your jobs" role="region" className="mt-6 scroll-mt-24 outline-none">
+        {!data && !error && <p role="status" className="p-8 text-mute">Loading your jobs...</p>}
+        {error && <LoadError error={error} text="Your jobs could not be loaded." onTryAgain={tryAgain} />}
+        {/* The key starts afresh for another page or sort order */}
+        {data && data.totalJobs === 0 && <NoJobs user={user} />}
+        {data && data.totalJobs > 0 && <JobTable key={path} data={data} />}
+        {data && <Pager page={data.page} totalPages={data.totalPages} onGoToPage={goToPage} />}
       </div>
     </>
   )
 }
 
-function LoadError({ error, onTryAgain }) {
-  // The session ended after this page was opened
-  if (error.status === 401) {
-    return (
-      <div role="alert" className="rounded-2xl border border-line bg-panel p-8">
-        <p>Your session has ended. Please sign in again.</p>
-        {/* A full page load, so the app also forgets the old session */}
-        <a href="/register" className="btn-primary mt-4">Sign in</a>
-      </div>
-    )
-  }
+function NoJobs({ user }) {
+  const profileMissing = user.status === 'ONBOARDING'
   return (
-    <div role="alert" className="rounded-2xl border border-line bg-panel p-8">
-      <p>{error.status ? 'Your jobs could not be loaded.' : 'Could not reach the server. Check your connection.'}</p>
-      <button type="button" onClick={onTryAgain} className="btn-ghost mt-4">Try again</button>
-    </div>
+    <p className="rounded-2xl border border-line bg-panel p-8 text-mute">
+      {profileMissing
+        ? 'Your profile is not complete yet. Matching jobs will show here once it is saved.'
+        : 'No matching jobs right now. New ones will show here.'}
+    </p>
   )
 }
 
-function Results({ data, view, user, onGoToPage }) {
-  const { jobs, page, totalPages } = data
+function JobTable({ data }) {
+  // Copies of the loaded data, so a tick shows at once and the row stays where it is
+  const [jobs, setJobs] = useState(data.jobs)
+  const [appliedCount, setAppliedCount] = useState(data.counts.applied)
   const today = todayInIndia()
 
-  if (jobs.length === 0) {
-    // The list got shorter, or the page number in the address is too high
-    if (totalPages > 0) {
-      return (
-        <div className="rounded-2xl border border-line bg-panel p-8 text-mute">
-          <p>There are no jobs on this page.</p>
-          <button type="button" onClick={() => onGoToPage(0)} className="btn-ghost mt-4">Go to the first page</button>
-        </div>
-      )
-    }
-    const profileMissing = user.status === 'ONBOARDING' && view.value !== 'applied'
-    return (
-      <p className="rounded-2xl border border-line bg-panel p-8 text-mute">
-        {profileMissing ? 'Your profile is not complete yet. Matching jobs will show here once it is saved.' : view.empty}
-      </p>
-    )
+  function changeApplied(jobId, applied) {
+    const appliedAt = applied ? new Date().toISOString() : null
+    setJobs((old) => old.map((job) => (job.id === jobId ? { ...job, appliedAt } : job)))
+    setAppliedCount((old) => (applied ? old + 1 : old - 1))
   }
 
   return (
     <>
-      <ul className="divide-y divide-line rounded-2xl border border-line bg-panel px-5 sm:px-8">
-        {jobs.map((job) => <JobRow key={job.id} job={job} view={view.value} today={today} />)}
-      </ul>
-      {totalPages > 1 && (
-        <nav aria-label="Pages" className="mt-6 flex items-center justify-between gap-4">
-          <button type="button" disabled={page === 0} onClick={() => onGoToPage(page - 1)} className="btn-ghost btn-small disabled:cursor-not-allowed disabled:opacity-50">
-            Previous
-          </button>
-          <p className="text-mute tabular-nums">Page {page + 1} of {totalPages}</p>
-          <button type="button" disabled={page + 1 >= totalPages} onClick={() => onGoToPage(page + 1)} className="btn-ghost btn-small disabled:cursor-not-allowed disabled:opacity-50">
-            Next
-          </button>
-        </nav>
+      <p aria-live="polite" className="mb-3 text-mute tabular-nums">
+        Applied for {appliedCount} of {data.totalJobs} jobs
+      </p>
+      {jobs.length > 0 && (
+        <div className="overflow-hidden rounded-2xl border border-line bg-panel">
+          <table className="w-full text-left">
+            <thead className="border-b border-line text-sm text-mute">
+              <tr>
+                <th scope="col" className="w-18 py-3 pl-4 font-medium sm:w-24 sm:pl-6">Applied</th>
+                <th scope="col" className="px-3 py-3 font-medium">Job</th>
+                <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">Last date</th>
+                <th scope="col" className="hidden px-3 py-3 font-medium md:table-cell">Basic pay</th>
+                <th scope="col" className="hidden py-3 pr-6 font-medium sm:table-cell">Official site</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {jobs.map((job) => (
+                <JobRow key={job.id} job={job} today={today} onAppliedChange={changeApplied} />
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </>
   )

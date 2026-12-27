@@ -74,7 +74,7 @@ export default function GoogleSignInButton({ onSuccess, onError }) {
   return (
     <div>
       <div ref={container} className="flex min-h-11 justify-center" />
-      {loadError && <p className="mt-2 text-center text-sm text-stamp">{loadError}</p>}
+      {loadError && <p className="mt-2 text-center text-sm text-stamp-text">{loadError}</p>}
     </div>
   )
 }

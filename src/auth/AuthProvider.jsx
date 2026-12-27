@@ -22,9 +22,15 @@ export default function AuthProvider({ children }) {
   }, [])
 
   const signOut = useCallback(async () => {
-    await api('/auth/logout', { method: 'POST' }).catch(() => {})
+    let ended = true
+    try {
+      await api('/auth/logout', { method: 'POST' })
+    } catch {
+      ended = false
+    }
     window.google?.accounts.id.disableAutoSelect()
     setUser(null)
+    return ended
   }, [])
 
   // Call this after a change that affects the user, such as saving the profile.

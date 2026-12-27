@@ -4,12 +4,12 @@ import Navbar from './components/Navbar.jsx'
 import ScrollManager from './components/ScrollManager.jsx'
 import { policies } from './content/policies.js'
 import Admin from './pages/Admin.jsx'
+import Dashboard from './pages/Dashboard.jsx'
 import Home from './pages/Home.jsx'
 import JobDetails from './pages/JobDetails.jsx'
 import Jobs from './pages/Jobs.jsx'
 import Policy from './pages/Policy.jsx'
 import Register from './pages/Register.jsx'
-import StudentJobs from './pages/StudentJobs.jsx'
 
 function PageContainer() {
   return (
@@ -21,7 +21,7 @@ function PageContainer() {
 
 export default function App() {
   return (
-    <div className="flex min-h-screen flex-col">
+    <div className="flex min-h-svh flex-col">
       <ScrollManager />
       <Navbar />
       <main className="flex-1">
@@ -29,10 +29,9 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route element={<PageContainer />}>
             <Route path="/register" element={<Register />} />
+            <Route path="/dashboard" element={<Dashboard />} />
             <Route path="/jobs" element={<Jobs />} />
-            <Route path="/jobs/:id" element={<StudentJobs />}>
-              <Route index element={<JobDetails />} />
-            </Route>
+            <Route path="/jobs/:id" element={<JobDetails />} />
             <Route path="/admin" element={<Admin />} />
             {Object.entries(policies).map(([slug, policy]) => (
               <Route key={slug} path={`/${slug}`} element={<Policy policy={policy} />} />
