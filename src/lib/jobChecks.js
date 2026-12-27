@@ -27,10 +27,11 @@ function qualificationText(level, discipline) {
 function qualificationRow(checks) {
   let rule = qualificationText(checks.neededLevel, checks.neededDiscipline)
   let yours = qualificationText(checks.yourLevel, checks.yourDiscipline)
-  // The student's marks matter only when the post asks for a minimum
+  // We do not check marks for now, so the student must compare them with the minimum
   if (checks.neededPercentage !== null) {
     rule = `${rule}, at least ${checks.neededPercentage}%`
-    yours = `${yours}, ${checks.yourPercentage}%`
+    // yours = `${yours}, ${checks.yourPercentage}%`
+    yours = `${yours} (check your marks)`
   }
   return { label: 'Qualification', rule, yours }
 }

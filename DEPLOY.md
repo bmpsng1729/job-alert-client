@@ -117,10 +117,10 @@ For up to about 100 students. The backend sleeps after 15 minutes without visito
 - [ ] Render: new Web Service from the backend repo. Language Docker, region Singapore, plan Free, health check `/health`
 - [ ] Render: add the settings listed in `deploy/render.env.example` of the backend repo
 - [ ] Render: new Static Site from this repo. Build `npm install && npm run build`, folder `dist`
-- [ ] Static Site settings: `VITE_API_URL=https://api.growgaon.in` and `VITE_GOOGLE_CLIENT_ID`
+- [ ] Static Site settings: `VITE_API_URL=https://api.growgaon.com` and `VITE_GOOGLE_CLIENT_ID`
 - [ ] Static Site: add a rewrite from `/*` to `/index.html`
-- [ ] Custom domains: `growgaon.in` for the Static Site, `api.growgaon.in` for the backend
-- [ ] Google: add `https://growgaon.in` to the authorised JavaScript origins
+- [ ] Custom domains: `growgaon.com` for the Static Site, `api.growgaon.com` for the backend
+- [ ] Google: add `https://growgaon.com` to the authorised JavaScript origins
 - [ ] Check that the backend sees each visitor's own address, or all students share one sign-in limit
 - [ ] Backups: the free database keeps one daily backup for 1 day. Before real students join, plan your own encrypted
       backup and check that the privacy notice is still true

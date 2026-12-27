@@ -103,9 +103,13 @@ function JobTable({ data }) {
 
   return (
     <>
-      <p aria-live="polite" className="mb-3 text-mute tabular-nums">
-        Applied for {appliedCount} of {data.totalJobs} jobs
-      </p>
+      <div className="mb-3 flex flex-wrap justify-between gap-x-6 gap-y-1">
+        <p aria-live="polite" className="text-mute tabular-nums">
+          Applied for {appliedCount} of {data.totalJobs} jobs
+        </p>
+        {/* The backend does not check minimum marks for now (see EligibilityPolicy) */}
+        <p className="text-sm text-stamp-text">Minimum marks are not checked. Check them before you apply.</p>
+      </div>
       {jobs.length > 0 && (
         <div className="overflow-hidden rounded-2xl border border-line bg-panel">
           <table className="w-full text-left">

@@ -1,14 +1,27 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useRef, useState } from 'react'
+import { api } from '../lib/api.js'
 import { introPose, LETTER, measureStops, travelPose } from '../lib/letterPath.js'
 
 const INTRO_MS = 1800
 const POST_MS = 600
+// Shown until the backend answers, and when it cannot be reached. The backend's text is in its settings.
+const defaultLetter = {
+  message: 'Keep going. One form filled on time can change your whole life.',
+  shayari: ['Raat ki padhai rang zaroor layegi,', 'Ek din teri bhi chitthi aayegi.'],
+}
 const smoothing = (dt) => 1 - Math.exp(-dt / 110)
 
 // One sample letter that rests on each [data-letter-stop] inside `rootRef` as the page scrolls.
 // The last stop is the letterbox, where it drops through the slot.
-export default function OfferLetter({ rootRef, post }) {
+export default function OfferLetter({ rootRef }) {
   const letterRef = useRef(null)
+  const [text, setText] = useState(defaultLetter)
+
+  useEffect(() => {
+    api('/letter')
+      .then((data) => setText(data))
+      .catch(() => {}) // The default letter stays
+  }, [])
 
   useEffect(() => {
     const root = rootRef.current
@@ -106,16 +119,12 @@ export default function OfferLetter({ rootRef, post }) {
           <span>Ref. 0001</span>
           <span>Sample</span>
         </p>
-        <p className="mt-5 text-lg leading-6 font-bold">Offer of appointment</p>
+        <p className="mt-5 text-lg leading-6 font-bold">Your offer letter</p>
         <p className="mt-4">To: You</p>
-        <p>
-          Post: <span className="font-bold">{post ?? 'No match yet'}</span>
-        </p>
-        <p className="mt-4">
-          {post
-            ? 'You have been selected for the post named above. Please bring your original certificates.'
-            : 'None of the sample posts fit. Try another age or qualification.'}
-        </p>
+        <p className="mt-2 line-clamp-3">{text.message}</p>
+        <div className="mt-3 line-clamp-4 font-bold">
+          {text.shayari.map((line) => <p key={line}>{line}</p>)}
+        </div>
         <svg viewBox="0 0 120 32" className="mt-auto w-28 text-ink" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round">
           <path d="M4 22c8-18 14-20 13-9s-8 15-6 6 14-12 16-6-4 9 2 6 8-12 12-9-3 10 3 8 9-9 14-8 2 7 9 5 20-8 46-9" />
         </svg>

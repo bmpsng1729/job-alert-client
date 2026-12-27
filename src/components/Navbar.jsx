@@ -13,7 +13,7 @@ const links = [
 ]
 
 export default function Navbar() {
-  const { user } = useAuth()
+  const { user, loading } = useAuth()
   const isAdmin = Boolean(user?.adminRole)
   // The first page of a signed-in user
   const startPage = isAdmin ? '/admin' : '/dashboard'
@@ -43,7 +43,9 @@ export default function Navbar() {
             </NavLink>
           ))}
           <ThemeButton />
-          {user ? (
+          {/* While the sign-in is being checked, we do not know which button is right */}
+          {loading && <span role="status" className="px-1.5 text-sm text-mute">Checking...</span>}
+          {user && (
             <>
               <Link to={startPage} title={user.fullName ?? user.email} className="mr-2 flex min-h-11 shrink-0 items-center gap-2 sm:mr-0 md:min-h-9">
                 <Avatar user={user} className="size-9 text-sm" />
@@ -51,7 +53,8 @@ export default function Navbar() {
               </Link>
               <SignOutButton className="btn-ghost btn-small whitespace-nowrap" />
             </>
-          ) : (
+          )}
+          {!loading && !user && (
             <Link to="/register" className="btn-primary btn-small">
               Register
             </Link>

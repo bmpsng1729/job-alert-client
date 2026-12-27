@@ -26,8 +26,9 @@ Done:
   Apply button under the job on phones, and in the last column on wider screens
 - Home page: one sample offer letter (`OfferLetter`) leaves its envelope on load and follows the scroll to the
   letterbox, resting on elements marked `data-letter-stop`. Path maths is in `src/lib/letterPath.js`.
-  With reduced motion on, it stays still in the hero
-- Routes: `/` (hero, sample eligibility checker, how it works, closing call to action), `/register` (sign-in, then the profile form)
+  With reduced motion on, it stays still in the hero. Its message and shayari come from `GET /letter` (backend settings
+  `LETTER_MESSAGE` and `LETTER_SHAYARI`), with the same text built in as the default
+- Routes: `/` (hero, how it works, closing call to action), `/register` (sign-in, then the profile form)
   and `/admin` (admins only)
 - `/dashboard`: students land here after signing in. It shows their name and photo, then "Complete your registration" while
   `user.status` is ONBOARDING, or their next three jobs. `Avatar` (also in the menu) shows the Google photo, or the
@@ -47,7 +48,7 @@ Done:
 - `/register` shows the Google button only after the student ticks that they are 18 or older. The backend saves nothing
   about a new person without it
 - A job whose first date is still to come shows "Opens on (date)" and a plain Open link in place of Apply (`opensLater`)
-- The admin job form warns when a post needs a subject or marks (`hiddenPostWarning` in `src/lib/jobForm.js`)
+- The admin job form warns when a post needs a subject (`hiddenPostWarning` in `src/lib/jobForm.js`)
 - Tests: `npm test` runs `src/**/*.test.js` with Node's own test runner
 - Toasts: `useToast()` gives `showToast(text)` for a green message and `showToast(text, 'error')` for a red one (in
   `src/toast`). Used for sign-in, sign-out, saving a profile and saving a job; a failed "applied" tick shows a red one.
@@ -61,7 +62,7 @@ Done:
   asks students to agree again. State codes are in `src/lib/states.js`, and job posts must use the same ones.
   The WhatsApp number is not asked for until phone OTP exists. Students only tick the qualifications
   they have completed (`QualificationPicker`). Subject, marks and passing year are not asked for now, though the API still
-  accepts them. So a post that needs a subject or minimum marks matches no student who saved this form
+  accepts them. So a post that needs a subject matches no student who saved this form. Minimum marks are not checked
 - `start.bat` installs packages and runs the dev server
 - Google sign-in (frontend only): `GoogleSignInButton` (Google Identity Services) on `/register`
   sends the ID token to `POST /auth/google`. `AuthProvider` / `useAuth` call `GET /auth/me` and
@@ -143,9 +144,9 @@ Next: going live (`DEPLOY.md`).
 - My jobs: only "applied" is stored. To do and Missed are worked out from eligibility and the last date.
   The page shows one table without the missed jobs; the API can still list them.
   Pay is sorted by the starting monthly basic pay of the best eligible post; jobs with no stated pay go last.
-- Students are not asked for subject or marks in the first release. The matching rules stay as they are, so a post that
-  needs them matches nobody who used the form, and the admin form warns about it. Never tell a student they are eligible
-  when we do not know.
+- Students are not asked for subject or marks in the first release. A post that needs a subject matches nobody
+  who used the form, and the admin form warns about it. Minimum marks hide no job for now (the check is commented out in
+  `EligibilityPolicy`). The job page shows the minimum and asks students to check their own marks.
 - Withdrawing the profile consent deletes the profile and applied marks, not only the matching.
 - To nominate a person, students email us, so we store nothing about that person in the database.
 - Fee: a `job_fees` row for the student's category or gender wins over the ANY row; if both exist, the lower one counts.
@@ -155,7 +156,7 @@ Next: going live (`DEPLOY.md`).
 - Email carries individual alerts. WhatsApp is for digests, because job alerts will likely be
   billed as marketing messages (about Rs 0.86 each plus GST; check current rates).
 - Free hosting to start (up to about 100 students): Render for both apps and TiDB Cloud Starter for the database, with
-  `growgaon.in` as the domain. Slow first visits are accepted. Steps are in `DEPLOY.md`. Not deployed yet.
+  `growgaon.com` as the domain. Slow first visits are accepted. Steps are in `DEPLOY.md`. Not deployed yet.
 
 Proposed, not yet confirmed:
 - MySQL 8 with Flyway migrations (set up in the scaffold), Amazon SES, WhatsApp Cloud API.

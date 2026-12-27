@@ -1,8 +1,7 @@
-import { useRef, useState } from 'react'
+import { useRef } from 'react'
 import { Link } from 'react-router-dom'
-import EligibilityChecker from '../components/EligibilityChecker.jsx'
+import { useAuth } from '../auth/AuthContext.js'
 import OfferLetter from '../components/OfferLetter.jsx'
-import { isEligible, samplePosts } from '../data/samplePosts.js'
 
 const steps = [
   { title: 'Sign in with Google', text: 'No new password to remember' },
@@ -49,14 +48,16 @@ function Letterbox() {
 }
 
 export default function Home() {
+  const { user } = useAuth()
   const rootRef = useRef(null)
-  const [level, setLevel] = useState(3)
-  const [age, setAge] = useState(22)
-  const match = samplePosts.findLast((post) => isEligible(post, level, age))
+  // A signed-in user already has an account, so the main buttons open their own page
+  let mainLink = { to: '/register', label: 'Create your profile' }
+  if (user) mainLink = { to: '/dashboard', label: 'Open my dashboard' }
+  if (user?.adminRole) mainLink = { to: '/admin', label: 'Open admin panel' }
 
   return (
     <div ref={rootRef} className="relative isolate overflow-x-clip">
-      <OfferLetter rootRef={rootRef} post={match?.name} />
+      <OfferLetter rootRef={rootRef} />
 
       <section className="bg-sky">
         <div className={`${container} grid items-center gap-12 py-12 lg:min-h-[calc(100svh-61px)] lg:grid-cols-[1.15fr_0.85fr]`}>
@@ -69,7 +70,7 @@ export default function Home() {
               qualification rules for you.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <Link to="/register" className="btn-primary">Create your profile</Link>
+              <Link to={mainLink.to} className="btn-primary">{mainLink.label}</Link>
               <a href="#how" className="btn-ghost">See how it works</a>
             </div>
           </div>
@@ -80,20 +81,13 @@ export default function Home() {
         </div>
       </section>
 
-      <section className={`${container} grid items-center gap-12 py-16 lg:grid-cols-[1.5fr_1fr] lg:py-32`}>
-        <div className="relative z-[25]">
-          <EligibilityChecker level={level} age={age} onLevelChange={setLevel} onAgeChange={setAge} />
-        </div>
-        <div data-letter-stop="4" className={`${stop} mx-auto w-52 lg:w-[300px]`} />
-      </section>
-
       <section id="how" className="scroll-mt-16 border-t border-line">
         <div className={`${container} grid gap-10 py-16 lg:grid-cols-[1fr_1.5fr] lg:py-32`}>
           <div>
-            <h2 className="relative z-10 bg-paper text-4xl lg:bg-transparent font-medium sm:text-5xl">How it works</h2>
+            <h2 className="relative z-[25] bg-paper text-4xl lg:bg-transparent font-medium sm:text-5xl">How it works</h2>
             <div data-letter-stop="-8" className={`${stop} mt-12 ml-6 hidden w-52 lg:block`} />
           </div>
-          <ol className="relative z-10 divide-y divide-line self-center rounded-2xl border border-line bg-panel px-6 sm:px-8">
+          <ol className="relative z-[25] divide-y divide-line self-center rounded-2xl border border-line bg-panel px-6 sm:px-8">
             {steps.map((step, index) => (
               <li key={step.title} className="flex gap-6 py-8">
                 <span className="w-8 shrink-0 text-5xl leading-none font-medium text-stamp-text tabular-nums">{index + 1}</span>
@@ -109,14 +103,14 @@ export default function Home() {
 
       <section className="bg-navy text-white">
         <div className={`${container} grid items-end gap-12 pt-16 lg:grid-cols-[1.15fr_0.85fr] lg:pt-24`}>
-          <div className="relative z-10 bg-navy lg:self-center lg:bg-transparent lg:pb-24">
+          <div className="relative z-[25] bg-navy lg:self-center lg:bg-transparent lg:pb-24">
             <h2 className="max-w-xl text-4xl leading-[1.08] font-medium text-balance sm:text-5xl">
               The letter starts with a form sent on time
             </h2>
             <p className="mt-4 max-w-md text-lg leading-7 text-white/80">
               Set up your profile and we will show you the jobs you qualify for, with the last date to apply.
             </p>
-            <Link to="/register" className="btn-light mt-8">Create your profile</Link>
+            <Link to={mainLink.to} className="btn-light mt-8">{mainLink.label}</Link>
           </div>
           <Letterbox />
         </div>

@@ -61,7 +61,7 @@ export default function PostFields({ post, number, onChange, onRemove }) {
 
       <div className="space-y-3 sm:col-span-2 lg:col-span-3">
         <h3 className="font-medium">Qualifications</h3>
-        <p className="text-sm text-mute">A student needs any one of these.</p>
+        <p className="text-sm text-mute">A student needs any one of these. Marks are shown to students but not checked.</p>
         {post.qualifications.map((need, index) => (
           <div key={need.key} className="grid items-end gap-4 sm:grid-cols-[1fr_2fr_1fr_auto]">
             <SelectField label="Level" required emptyLabel="Select" options={levels} value={need.level} onChange={(value) => setNeed(need.key, 'level', value)} />
